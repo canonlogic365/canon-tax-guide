@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canon Tax Guide</title>
+<meta name="claude:search" content="A free, plain-English walkthrough for filling out a U.S. federal Form 1040 by hand. People answer simple questions, type numbers from their W-2 and 1099 forms into drawings of those forms, and watch a live 1040 fill in with a map showing which box feeds which line. It can read W-2 and 1099 PDFs on the device and has a library of every federal form with whether you need it. Works like a tax interview or tax return worksheet, for educational use, with nothing sent anywhere.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
+<meta name="theme-color" content="#146C43">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="manifest" href="./manifest.json">
+<style>
+/* VOICE: calm, plain, a patient friend who knows forms; never salesy.
+   IDEA: a paper Form 1040 being filled in with a yellow highlighter.
+   PICTURE: the live 1040 column on the right, lines lighting up; the flow map at the end.
+   COLOUR and TYPE: warm linen (#FAF7F2), forest emerald (#146C43), honey gold (#E8B54A), calm slate-blue (#1E4E79); system UI fonts.
+   LAYOUT: step rail, one question card column, live form on the right; stacks on phones with a bottom result bar. */
+:root{color-scheme:light dark;--bg:light-dark(#FAF7F2,#121A17);--ink:light-dark(#1A2B24,#EEF5F1);--mut:light-dark(#52665E,#9BB0A7);
+--plane:light-dark(#EFECE4,#21302A);--line:light-dark(#DDD7C9,#2D3F38);--card:light-dark(#FFFFFF,#192420);
+--pri:light-dark(#146C43,#4CD08A);--priink:light-dark(#FFFFFF,#0C1914);--trust:light-dark(#1E4E79,#6EB2E8);
+--hi:light-dark(#E8B54A,#F0B94D);--hiink:#1A2B24;--good-soft:light-dark(#E6F4EC,#193628);
+--good:light-dark(#146C43,#4CD08A);--bad:light-dark(#B8432E,#F28B76);--warn:light-dark(#9A6300,#F6C85F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}h1{font-size:clamp(26px,3.4vw,40px);font-weight:600}h2{font-size:26px;font-weight:600}h3{font-size:18px;font-weight:600}
+a{color:inherit}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:10px;align-items:center;font-weight:600}.brand svg{width:28px;height:28px;flex:none}
+.yr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input[type=text],input[type=number],textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:6px;padding:9px 10px;font-size:16px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:1px;border-color:var(--ink)}
+.btn{min-height:44px;padding:10px 16px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;transition:transform .12s ease,border-color .15s ease,background .15s ease}
+.btn:hover:not(:disabled){border-color:var(--pri)}
+.btn.pri{background:var(--pri);color:var(--priink);border-color:var(--pri)}.btn.hi{background:var(--hi);color:var(--hiink);border-color:var(--hi)}.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.pill{font-size:13px;padding:3px 9px;border-radius:99px;background:var(--plane);white-space:nowrap}.pill.warn{background:var(--hi);color:#111}
+.wrap{display:grid;grid-template-columns:210px minmax(0,1fr) 360px;gap:0;max-width:1400px;margin:0 auto}
+.rail{padding:22px 14px;border-right:1px solid var(--line)}
+.rail ol{list-style:none;margin:0;padding:0;counter-reset:s}
+.rail li button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;min-height:44px;padding:6px 8px;border-radius:6px;cursor:pointer;color:var(--mut)}
+.rail li button b{width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:13px;flex:none}
+.rail li.on button{color:var(--ink);background:var(--good-soft);font-weight:600}.rail li.on button b{border-color:var(--pri);color:var(--pri)}.rail li.done button b{background:var(--pri);color:var(--priink);border-color:var(--pri);animation:stepPop .32s cubic-bezier(.34,1.56,.64,1)}
+@keyframes stepPop{0%{transform:scale(.82)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.progwrap{height:6px;background:var(--plane);border-radius:99px;overflow:hidden;margin:0 0 18px}.progbar{height:100%;background:linear-gradient(90deg,var(--pri),var(--hi));border-radius:99px;transition:width .35s cubic-bezier(.22,1,.36,1)}
+.hero-row{display:flex;gap:16px;align-items:center;margin:0 0 14px;flex-wrap:wrap}.hero-row svg{flex:none}
+.sec-head{display:flex;gap:12px;align-items:center;margin-bottom:6px}.sec-head svg{flex:none}
+.res{border:2px solid var(--pri);border-radius:10px;padding:12px 14px;margin-bottom:12px;background:var(--good-soft)}
+.res.o{border-color:var(--line);background:var(--card)}
+.res-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.done-banner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--good-soft);border:1.5px solid var(--pri);border-radius:12px;padding:14px 16px;margin:0 0 18px}
+.done-banner h2{margin:0 0 4px;font-size:20px;color:var(--ink)}
+.done-banner p{margin:0;font-size:15px;color:var(--mut)}
+.confetti-cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.rail .mode{margin-top:18px;font-size:14px;color:var(--mut)}
+.main{padding:26px clamp(16px,3vw,40px) 120px}
+.lead{color:var(--mut);max-width:62ch;margin:0 0 18px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:0 0 14px}
+.q>label,.q .ql{display:block;font-weight:600;font-size:17px;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;padding:9px 14px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer}
+.opt[aria-pressed=true]{border-color:var(--ink);background:var(--hi);color:#111;font-weight:600}
+.help{margin-top:10px;font-size:15px;color:var(--mut);border-left:3px solid var(--hi);padding:2px 0 2px 12px;display:none}
+.q.showhelp .help,.guided .help{display:block}
+.qh{all:unset;cursor:pointer;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--mut);color:var(--mut);display:inline-grid;place-items:center;font-size:14px;font-weight:700;margin-left:8px;vertical-align:middle}
+.guided .qh{display:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.doc{border:2px solid var(--ink);border-radius:4px;margin:0 0 18px;background:var(--bg)}
+.doc .dh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:var(--plane);border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.doc .dh strong{font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.box{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 10px 10px}
+.box .bl{font-size:13px;color:var(--mut);display:flex;gap:6px}.box .bl b{color:var(--ink)}
+.box input,.box select{width:100%;margin-top:4px}
+.box .to{font-size:13px;margin-top:5px;color:var(--mut)}.box .to span{background:var(--hi);color:#111;padding:0 5px;border-radius:3px;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--card);min-height:84px}
+.tile b{display:block;font-size:16px}.tile small{color:var(--mut);font-size:14px;display:block}
+.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--hi)}
+.tile.stop[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--bad)}
+.callout{border:1.5px solid var(--bad);border-radius:8px;padding:12px 14px;margin:10px 0;font-size:15px}
+.callout.ok{border-color:var(--good)}.callout.note{border-color:var(--line);background:var(--card)}
+.form1040{padding:20px 16px;border-left:1px solid var(--line);position:sticky;top:0;max-height:100vh;overflow:auto;align-self:start}
+.res{border:2px solid var(--ink);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.res small{color:var(--mut)}.res .big{font-size:clamp(30px,4vw,42px);font-weight:700;line-height:1;margin-top:4px;white-space:nowrap}
+.res.r .big{color:var(--good)}.res.o .big{color:var(--bad)}
+.fl{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:6px;padding:5px 6px;border-bottom:1px dotted var(--line);font-size:14px;align-items:baseline}
+.fl .n{color:var(--mut);font-variant-numeric:tabular-nums}.fl .v{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.fl.on{background:var(--hi);color:#111}.fl.on .n{color:#111}.fl.sec{grid-template-columns:1fr;font-weight:700;border-bottom:1.5px solid var(--ink);margin-top:10px}
+.fl.flash{animation:fl 1s ease}@keyframes fl{0%{box-shadow:inset 0 0 0 99px var(--hi)}100%{box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.fl.flash{animation:none}}
+.wf{margin:14px 0}.wf .r{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 92px;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.wf .bar{height:22px;background:var(--plane);border-radius:3px;position:relative}.wf .bar i{position:absolute;top:0;bottom:0;background:var(--ink);border-radius:3px}.wf .bar i.minus{background:repeating-linear-gradient(45deg,var(--mut) 0 4px,transparent 4px 8px)}.wf .bar i.hl{background:var(--hi)}
+.wf .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.map{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 40px;padding:10px 0}
+.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.map .col{display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
+.map .col h4{margin:0 0 4px;font-size:13px;color:var(--mut);font-weight:600}
+.node{border:1.5px solid var(--ink);border-radius:6px;padding:6px 8px;font-size:13.5px;background:var(--bg);cursor:default}
+.node b{display:block;font-size:14px}.node em{display:none;font-style:normal;font-size:13px;color:var(--mut)}.node.lit em{color:#111}.node span{font-variant-numeric:tabular-nums}
+.node.dim{opacity:.25}.node.lit{background:var(--hi);color:#111}
+.map path{fill:none;stroke:var(--mut);stroke-width:1.5;opacity:.55}.map path.lit{stroke:var(--ink);stroke-width:2.5;opacity:1}
+table{border-collapse:collapse;width:100%}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.glo{border-bottom:1.5px dotted currentColor;cursor:help}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:50;padding:16px}
+.modal.on{display:grid}.modal>div{background:var(--bg);border:2px solid var(--ink);border-radius:10px;max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:22px}
+.dep{border:1.5px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mbar{display:none}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;display:none;z-index:60}
+.scroll{overflow-x:auto}
+.drop{border:2px dashed var(--ink);border-radius:10px;padding:18px;background:var(--card);margin:0 0 18px}
+.drop.over{background:var(--hi);color:#111}
+.found{border:1.5px solid var(--ink);border-radius:8px;padding:12px;margin:10px 0;background:var(--bg)}
+.found .grid{margin:8px 0}.sure{font-size:12px;padding:1px 7px;border-radius:99px;background:var(--plane)}.sure.check{background:var(--hi);color:#111}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.lc{border:1.5px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--card)}
+.lc.need{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--hi)}
+.lc h3{margin:0 0 4px}.lc p{margin:4px 0;font-size:15px}.lc small{color:var(--mut);font-size:14px}
+.st{font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;display:inline-block;margin:4px 6px 0 0}
+.st.need{background:var(--hi);color:#111}.st.built{background:var(--plane)}.st.part{border:1.5px solid var(--warn)}.st.not{border:1.5px solid var(--bad)}
+@media(max-width:1100px){.wrap{grid-template-columns:180px minmax(0,1fr)}.form1040{display:none}.form1040.open{display:block;position:fixed;inset:0;z-index:40;background:var(--bg);max-height:none}.mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:2px solid var(--ink);padding:10px 16px;justify-content:space-between;align-items:center;gap:10px}}
+@media(max-width:720px){.map svg{display:none}.node em{display:block}.wrap{grid-template-columns:minmax(0,1fr)}.rail{border-right:0;border-bottom:1px solid var(--line);padding:8px 12px}.rail ol{display:flex;overflow-x:auto;gap:4px}.rail li button{width:auto;white-space:nowrap}.rail li button span{display:none}.rail li.on button span{display:inline}.rail .mode{display:none}.map{grid-template-columns:minmax(0,1fr)}.wf .r{grid-template-columns:110px minmax(0,1fr) 80px;font-size:14px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media print{.rail,.top,.mbar,.nav,.form1040{display:none}.wrap{display:block}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="8" fill="var(--pri)"/><rect x="6" y="10" width="21" height="13" rx="2.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.2"/><circle cx="16.5" cy="16.5" r="3.4" fill="var(--good-soft)"/><text x="16.5" y="19" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--pri)">$</text><circle cx="26" cy="24" r="6" fill="var(--hi)" stroke="var(--ink)" stroke-width="1.2"/><text x="26" y="26.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--hiink)">$</text></svg>Canon Tax Guide <span class="pill">Free · educational · Form 1040</span></div>
+  <div class="yr">
+    <label for="year" style="font-size:14px;color:var(--mut)">Tax year</label>
+    <select id="year"></select>
+    <button class="btn sm" id="libBtn">Form library</button>
+    <button class="btn sm" id="addYear">Add a year</button>
+    <button class="btn sm" id="saveBtn">Save / load</button>
+  </div>
+</header>
+<div class="wrap" id="wrap">
+  <nav class="rail" aria-label="Steps"><ol id="steps"></ol>
+    <div class="mode"><label><input type="checkbox" id="guided" checked> Explain everything</label><br><small>Turn off if you've done this before. Every question keeps its <b>?</b> button.</small></div>
+  </nav>
+  <main class="main" id="main"></main>
+  <aside class="form1040" id="f1040" aria-label="Your Form 1040 so far"></aside>
+</div>
+<div class="mbar" id="mbar"></div>
+<div class="modal" id="modal"><div id="mbody"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+/*ENGINE*/
+</script>
+<script>
+/*READER*/
+</script>
+<script>
+/*PDFJS*/
+</script>
+<script type="text/plain" id="pdfw">/*PDFWORKER*/</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(n<0?'−':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US');
+const KEY='canonTaxGuide.v1', PKEY='canonTaxGuide.packs';
+let store=null;try{store=window.localStorage;store.getItem('x')}catch(e){store=null}
+
+// ---------- year packs ----------
+function loadPacks(){ if(!store) return; try{ const p=JSON.parse(store.getItem(PKEY)||'{}'); for(const k in p){ if(!PACKS[k]){ p[k].custom=true; fixInf(p[k]); PACKS[k]=p[k]; } } }catch(e){} }
+function fixInf(p){ for(const f in p.brackets) p.brackets[f].forEach(b=>{ if(b[0]===null||b[0]==='Infinity') b[0]=Infinity; }); }
+loadPacks();
+
+// ---------- state ----------
+const blank=()=>({year:'2026',accepted:false,step:0,ev:{},sc:{},fs:null,fsQ:{},you:{age:'',blind:false,claimable:false,validSSN:true},sp:{age:'',blind:false},digital:null,
+  deps:[],docs:{},w2:[],int:[],div:[],g:[],ssa:[],r:[],e98:[{b1:''}],ded:{educatorYou:'',educatorSpouse:'',hsa:'',tipOcc:null,carInt:'',carQual:null,charity:'',itemize:false,itemized:'',earlyExc:false},pay:{est:''},touched:{}});
+let S=blank();
+try{ const raw=store&&store.getItem(KEY); if(raw) S=Object.assign(blank(),JSON.parse(raw)); }catch(e){}
+if(!PACKS[S.year]) S.year='2026';
+if(!S.ev||!Object.keys(S.ev).length){ S.ev={}; for(const k in S.docs) if(S.docs[k]) S.ev[k]=true; }
+const save=()=>{ try{ store&&store.setItem(KEY,JSON.stringify(S)); }catch(e){} };
+const P=()=>PACKS[S.year];
+const Y=()=>P().year;
+const SVG={
+ welcome:'<svg width="72" height="54" viewBox="0 0 72 54" aria-hidden="true"><rect x="4" y="14" width="44" height="26" rx="5" transform="rotate(-7 26 27)" fill="#4CD08A" stroke="#1A2B24" stroke-width="1.6"/><rect x="10" y="12" width="44" height="26" rx="5" fill="#146C43" stroke="#1A2B24" stroke-width="1.6"/><rect x="14" y="16" width="36" height="18" rx="3" fill="none" stroke="#E6F4EC" stroke-width="1.2" stroke-dasharray="3 2"/><circle cx="32" cy="25" r="6.5" fill="#E6F4EC"/><text x="32" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#146C43">$</text><circle cx="54" cy="36" r="11" fill="#E8B54A" stroke="#1A2B24" stroke-width="1.6"/><circle cx="54" cy="36" r="7.5" fill="none" stroke="#FAF7F2" stroke-width="1.2"/><text x="54" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#1A2B24">$</text><circle cx="58" cy="14" r="8" fill="#146C43" stroke="#FAF7F2" stroke-width="1.6"/><path d="M54.5 14l2.4 2.4 4.6-4.8" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ bills:'<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="12" width="28" height="18" rx="3.5" transform="rotate(-8 18 21)" fill="#4CD08A" stroke="#1A2B24" stroke-width="1.5"/><rect x="8" y="11" width="28" height="18" rx="3.5" fill="#146C43" stroke="#1A2B24" stroke-width="1.5"/><circle cx="22" cy="20" r="5" fill="#E6F4EC"/><text x="22" y="23.5" text-anchor="middle" font-size="9" font-weight="700" fill="#146C43">$</text></svg>',
+ coins:'<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="17" cy="28" rx="11" ry="4.5" fill="#C9942A" stroke="#1A2B24" stroke-width="1.4"/><ellipse cx="17" cy="23" rx="11" ry="4.5" fill="#E8B54A" stroke="#1A2B24" stroke-width="1.4"/><ellipse cx="17" cy="18" rx="11" ry="4.5" fill="#F4CC6A" stroke="#1A2B24" stroke-width="1.4"/><circle cx="29" cy="14" r="7" fill="#146C43" stroke="#1A2B24" stroke-width="1.4"/><path d="M29 10v8M26.5 12.5c0-1 1.1-1.5 2.5-1.5s2.5.5 2.5 1.5-1.1 1.5-2.5 1.5-2.5.5-2.5 1.5 1.1 1.5 2.5 1.5 2.5-.5 2.5-1.5" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/></svg>',
+ refund:'<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="14" width="28" height="17" rx="3.5" fill="#146C43" stroke="#1A2B24" stroke-width="1.5"/><circle cx="18" cy="22.5" r="4.8" fill="#E6F4EC"/><text x="18" y="25.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#146C43">$</text><circle cx="32" cy="29" r="8" fill="#E8B54A" stroke="#1A2B24" stroke-width="1.5"/><text x="32" y="32.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1A2B24">$</text><path d="M35 6l1.2 3.2L39.5 10l-3.3 1.1L35 14.5l-1.2-3.4L30.5 10l3.3-.8z" fill="#E8B54A"/></svg>',
+ owe:'<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="6" width="26" height="28" rx="4" fill="#EFECE4" stroke="#1A2B24" stroke-width="1.5"/><path d="M13 14h14M13 20h14M13 26h9" stroke="#1E4E79" stroke-width="2" stroke-linecap="round"/></svg>',
+ coinMini:'<svg width="16" height="16" viewBox="0 0 16 16" style="vertical-align:-3px;margin-right:5px" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#E8B54A" stroke="#1A2B24" stroke-width="1.2"/><text x="8" y="11" text-anchor="middle" font-size="9" font-weight="700" fill="#1A2B24">$</text></svg>'
+};
+const STEP_CHEER={
+ 1:'Step complete. Nice smooth start.',
+ 2:'Family details saved privately on your device.',
+ 3:'Life events checked. You are making great progress.',
+ 4:'Income logged. Not a single number left your device.',
+ 5:'Deductions and credits lined up.',
+ 6:'Payments recorded. Ready for your full 1040 summary.'
+};
+let celebratedResult=false;
+function fireConfetti(){
+ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+ const cv=document.createElement('canvas'); cv.className='confetti-cv'; cv.setAttribute('aria-hidden','true');
+ document.body.appendChild(cv);
+ const ctx=cv.getContext('2d'); if(!ctx){ cv.remove(); return; }
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ const W=window.innerWidth, H=window.innerHeight;
+ cv.width=W*dpr; cv.height=H*dpr; ctx.scale(dpr,dpr);
+ const cols=['#146C43','#4CD08A','#E8B54A','#1E4E79','#FAF7F2'];
+ const parts=[];
+ for(let i=0;i<68;i++){
+  const bill=i%7===0;
+  parts.push({x:W*(0.15+Math.random()*0.7),y:-12-Math.random()*H*0.25,vx:(Math.random()-0.5)*4.2,vy:2.4+Math.random()*3.8,
+   w:bill?16:7+Math.random()*6,h:bill?9:5+Math.random()*5,rot:Math.random()*6.28,vr:(Math.random()-0.5)*0.18,
+   c:bill?'#146C43':cols[i%cols.length],bill:bill});
+ }
+ const t0=performance.now(), dur=2600;
+ function frame(now){
+  const el=now-t0; if(el>dur){ cv.remove(); return; }
+  ctx.clearRect(0,0,W,H);
+  const alpha=el>dur-600?Math.max(0,(dur-el)/600):1;
+  ctx.globalAlpha=alpha;
+  parts.forEach(p=>{
+   p.x+=p.vx; p.y+=p.vy; p.vy+=0.05; p.rot+=p.vr;
+   ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+   ctx.fillStyle=p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+   if(p.bill){ ctx.strokeStyle='#E6F4EC'; ctx.lineWidth=1; ctx.strokeRect(-p.w/2+1.5,-p.h/2+1.5,p.w-3,p.h-3); }
+   ctx.restore();
+  });
+  requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}
+
+// ---------- glossary ----------
+const GLO={AGI:'Adjusted gross income: all your taxable income minus a few special "adjustments" like student loan interest. Many limits are based on it.',
+ 'standard deduction':'A flat amount the IRS lets you subtract from income without receipts. Most people use it instead of itemizing.',
+ refundable:'A refundable credit can pay you money even if you owe no tax. A nonrefundable credit can only shrink your tax to zero.',
+ withholding:'Tax your employer or payer already sent to the IRS for you during the year. It counts as a payment.',
+ 'taxable income':'What is left after subtracting deductions from AGI. Your tax is figured on this number.'};
+const g=(t,label)=>`<span class="glo" tabindex="0" title="${esc(GLO[t])}">${esc(label||t)}</span>`;
+
+// ---------- documents ----------
+const DOCS={
+ w2:{name:'W-2',what:'From a job (wages)',fields:[
+   {k:'b1',box:'1',l:'Wages, tips, other compensation',to:'Line 1a'},{k:'b2',box:'2',l:'Federal income tax withheld',to:'Line 25a'},{k:'b3',box:'3',l:'Social security wages',to:'Schedule SE (only if you have a side business)'},
+   {k:'tt',box:'12 code TT',l:'Qualified overtime (if shown)',to:'Schedule 1-A',y:2026},{k:'tp',box:'12 code TP',l:'Cash tips (if shown)',to:'Schedule 1-A',y:2026},
+   {k:'ot25',box:'Pay stubs',l:'Overtime premium paid (the "half" in time-and-a-half)',to:'Schedule 1-A',y:-2025},{k:'tips25',box:'7 / records',l:'Tips you received',to:'Schedule 1-A',y:-2025}],
+   help:'Your employer mails or posts this by early February. Box 1 is usually lower than your total pay because things like 401(k) contributions come out first. That is normal.'},
+ int:{name:'1099-INT',what:'Bank or savings interest',fields:[{k:'b1',box:'1',l:'Interest income',to:'Line 2b'},{k:'b3',box:'3',l:'U.S. savings bond / Treasury interest',to:'Line 2b'},{k:'b8',box:'8',l:'Tax-exempt interest',to:'Line 2a'},{k:'b4',box:'4',l:'Federal income tax withheld',to:'Line 25b'}],help:'Banks send this if they paid you $10 or more of interest. Small amounts with no form still count; add them in box 1.'},
+ div:{name:'1099-DIV',what:'Dividends from stocks or funds',fields:[{k:'b1a',box:'1a',l:'Total ordinary dividends',to:'Line 3b'},{k:'b1b',box:'1b',l:'Qualified dividends',to:'Line 3a'},{k:'b2a',box:'2a',l:'Total capital gain distributions',to:'Line 7a'},{k:'b4',box:'4',l:'Federal income tax withheld',to:'Line 25b'}],help:'Qualified dividends (1b) are already included in 1a. They get a lower tax rate, which this guide figures for you.'},
+ g:{name:'1099-G',what:'Unemployment benefits',fields:[{k:'b1',box:'1',l:'Unemployment compensation',to:'Schedule 1 → line 8'},{k:'b4',box:'4',l:'Federal income tax withheld',to:'Line 25b'}],help:'Your state workforce agency posts this online, usually in January. Unemployment is taxable for federal purposes.'},
+ ssa:{name:'SSA-1099',what:'Social Security benefits',fields:[{k:'b5',box:'5',l:'Net benefits for the year',to:'Line 6a'},{k:'b6',box:'6',l:'Voluntary federal tax withheld',to:'Line 25b'}],help:'Only part of Social Security is taxed, sometimes none. The guide runs the IRS worksheet for you.'},
+ r:{name:'1099-R',what:'Pension, IRA or 401(k) payout',fields:[{k:'b1',box:'1',l:'Gross distribution',to:'Line 4a or 5a'},{k:'b2a',box:'2a',l:'Taxable amount',to:'Line 4b or 5b'},{k:'b2aBlank',box:'2b',l:'"Taxable amount not determined" is checked',type:'check'},{k:'b4',box:'4',l:'Federal income tax withheld',to:'Line 25b'},{k:'code',box:'7',l:'Distribution code(s), e.g. 7, 1, G',type:'text'},{k:'ira',box:'IRA/SEP/SIMPLE',l:'This box is checked',type:'check',to:'decides 4 vs 5'}],help:'Box 7 codes matter: 7 = normal, 1 = early (under 59½), G = direct rollover. A rollover is usually not taxed.'},
+ e98:{name:'1098-E',what:'Student loan interest',one:true,fields:[{k:'b1',box:'1',l:'Student loan interest received by lender',to:'Schedule 1 → line 10'}],help:'Your loan servicer posts this. You can deduct up to $2,500 depending on income.'}
+};
+const STOPDOCS={
+ rent:{name:'Rental property',what:'Rented out a house, apartment or room',need:'Schedule E (rental income and expenses).'},
+ b:{name:'1099-B or crypto sales',what:'Sold stocks, funds or crypto',need:'Form 8949 and Schedule D.'},
+ a95:{name:'1095-A',what:'Health insurance from the Marketplace',need:'Form 8962 (Premium Tax Credit). You must file it if you got advance payments.'},
+ t98:{name:'1098-T',what:'College tuition',need:'Form 8863 (education credits). You can still finish everything else here.',soft:true},
+ care:{name:'Child care costs',what:'Paid daycare or after-school care so you could work',need:'Form 2441 (child and dependent care credit). Finish everything else here, then add it.',soft:true},
+ hsa:{name:'HSA (5498-SA / 1099-SA)',what:'Health savings account',need:'Form 8889. Enter its line 13 deduction on the Breaks step; distributions are not checked here.',soft:true,hsa:true},
+ m98:{name:'1098 mortgage interest',what:'Home mortgage',need:'Schedule A, if itemizing beats the standard deduction. You can enter your Schedule A total on the Breaks step.',soft:true}
+};
+
+// ---------- engine input ----------
+function input(){
+  const a=+S.you.age||0, b=+S.sp.age||0, bornCut=Y()-64; // 65 by Dec 31 => born before Jan 2 of (year-64)
+  const spCounts = S.fs==='MFJ' || (S.fs==='MFS' && S.fsQ.spouseNoIncome===true);
+  const I={year:S.year,fs:S.fs||'S',ageYou:a,ageSp:b,you65:a>=65,sp65:spCounts&&b>=65,youBlind:S.you.blind,spBlind:spCounts&&S.sp.blind,claimable:S.you.claimable,
+    noValidSSN:S.you.validSSN===false,mfsSpouseItemizes:S.fs==='MFS'&&S.fsQ.spouseItemizes===true,spouseNoIncome:S.fs==='MFS'&&S.fsQ.spouseNoIncome===true,
+    w2:S.docs.w2?S.w2.map(w=>Y()>=2026?w:Object.assign({},w,{tt:0,tp:0})):[],int:S.docs.int?S.int:[],div:S.docs.div?S.div:[],g:S.docs.g?S.g:[],ssa:S.docs.ssa?S.ssa:[],r:S.docs.r?S.r:[],
+    sli:S.docs.e98?S.e98[0].b1:0,sc:S.docs.sc?S.sc:null,educatorYou:S.ded.educatorYou,educatorSpouse:S.ded.educatorSpouse,hsaDeduction:S.docs.hsa?S.ded.hsa:0,
+    tipOccupation:S.ded.tipOcc===true,carInt:S.ded.carInt,carQualifies:S.ded.carQual===true,charity:S.ded.charity,wantItemize:S.ded.itemize,itemized:S.ded.itemized,
+    earlyException:S.ded.earlyExc,estPaid:S.pay.est,deps:S.deps.map(d=>({age:+d.age,months:+d.months,ssn:d.ssn!==false,student:d.student,disabled:d.disabled,supportsSelf:d.selfSupport,relative:d.kind==='rel'&&d.support,bornThisYear:d.newborn,born2026:d.newborn})),
+    mfsEICok:S.fsQ.apart===true||S.fsQ.apartAllYear===true,mfsApartAllYear:S.fsQ.apartAllYear===true,mfsApart:S.fsQ.apartAllYear===true};
+  if(Y()<2026){ let ot=0,tp=0; I.w2.forEach(w=>{ot+=+w.ot25||0;tp+=+w.tips25||0}); I.otOther=ot; I.tipsOther=tp; }
+  return I;
+}
+let R=null, prevLines={}, VIEW='steps';
+function calc(){ S.fs=fsResult(); R=compute(input(),P()); }
+
+// ---------- steps ----------
+const STEPS=[['Start','start'],['You','you'],['Family','family'],['Your year','docs'],['Enter numbers','enter'],['Tax breaks','breaks'],['Payments','pay'],['Your result','result']];
+function renderSteps(){
+  $('#steps').innerHTML=STEPS.map((s,i)=>`<li class="${i===S.step?'on':''} ${i<S.step?'done':''}"><button data-go="${i}" ${!S.accepted&&i>0?'disabled':''}><b>${i<S.step?'✓':i+1}</b><span>${s[0]}</span></button></li>`).join('');
+}
+function q(id,label,body,help){ return `<div class="q" id="q-${id}"><span class="ql">${label}<button class="qh" data-help="${id}" aria-label="Explain">?</button></span>${body}${help?`<div class="help">${help}</div>`:''}</div>`; }
+function yn(path,val,yes='Yes',no='No'){ return `<div class="opts"><button class="opt" data-set="${path}" data-v="true" aria-pressed="${val===true}">${yes}</button><button class="opt" data-set="${path}" data-v="false" aria-pressed="${val===false}">${no}</button></div>`; }
+function choice(path,val,opts){ return `<div class="opts">${opts.map(o=>`<button class="opt" data-set="${path}" data-v="${o[0]}" aria-pressed="${String(val)===String(o[0])}">${o[1]}</button>`).join('')}</div>`; }
+function inp(path,val,ph='0',type='text'){ return `<input type="text" inputmode="decimal" data-in="${path}" value="${esc(val)}" placeholder="${ph}">`; }
+const nav=(next='Continue')=>`<div class="nav"><button class="btn" data-go="${S.step-1}" ${S.step===0?'style="visibility:hidden"':''}>Back</button><button class="btn pri" data-go="${S.step+1}">${next}</button></div>`;
+
+const V={};
+V.start=()=>`<div class="hero-row">${SVG.welcome}<div><h1>Do your own ${Y()} federal return, one plain question at a time.</h1></div></div>
+<p class="lead">You answer questions and type numbers from your forms into drawings of those forms. On the right, a real Form 1040 fills in as you go, and at the end a map shows exactly which box fed which line.</p>
+<div class="callout"><b>Read this first.</b> This is a free educational tool, not tax advice. It was made by a tax student, not a CPA or enrolled agent, and it is not from or endorsed by the IRS. It covers common situations only and will tell you when yours goes beyond it. Check every number against the official instructions at <a href="https://www.irs.gov/forms-instructions" target="_blank" rel="noopener">IRS.gov</a> before you file. You are responsible for your return.</div>
+<div class="callout note"><b>Your privacy:</b> nothing you type leaves this page. No account, no upload, no network requests, no names or Social Security numbers asked. ${store?'Your answers are saved only in this browser.':'This browser blocks saving, so use Save / load to keep a copy.'}</div>
+<div class="callout note"><b>Numbers last verified:</b> ${esc(P().verified||'Unverified custom pack')} · Tax year ${Y()} (${esc(P().status)}) · Source: ${esc(P().source)}</div>
+${P().status==='draft'?`<div class="callout note"><b>${Y()} numbers come from the IRS draft instructions</b> (${esc(P().source)}). Drafts can still change before filing season. Final forms post at IRS.gov/Form1040.</div>`:''}
+${P().custom?`<div class="callout"><b>This year was added by hand</b> and has not been checked by this guide's author. Verify every amount.</div>`:''}
+${q('acc','Before you start',`<label class="row" style="font-weight:400"><input type="checkbox" id="accept" ${S.accepted?'checked':''} style="width:22px;height:22px"> I understand this is educational, not professional tax advice, and I'll verify my return with IRS instructions.</label>`)}
+<div class="nav"><span></span><button class="btn pri" data-go="1" ${S.accepted?'':'disabled'} id="startBtn">Start</button></div>`;
+
+function fsResult(){
+  const f=S.fsQ; if(f.married===true) return f.joint===true?'MFJ':f.joint===false?'MFS':null;
+  if(f.married===false){ if(f.widowed===true&&f.qsskid===true) return 'QSS'; if(f.hoh===true) return 'HOH'; if(f.hoh===false) return 'S'; }
+  return null;
+}
+const FSN={S:'Single',MFJ:'Married filing jointly',MFS:'Married filing separately',HOH:'Head of household',QSS:'Qualifying surviving spouse'};
+V.you=()=>{ const f=S.fsQ, y=Y();
+ let h=`<h1>About you</h1><p class="lead">First we find your filing status. It sets your tax brackets and your standard deduction, so it matters a lot.</p>`;
+ h+=q('mar',`Were you legally married on December 31, ${y}?`,yn('fsQ.married',f.married),'Your status on the last day of the year counts for the whole year. Legally separated under a final court decree counts as not married.');
+ if(f.married===true){
+  h+=q('joint','Do you want to file one return together with your spouse?',yn('fsQ.joint',f.joint,'Yes, jointly','No, separately'),'Filing jointly is usually cheaper. Separately can make sense if you want to keep your taxes apart, but several credits (like the earned income credit in most cases, student loan interest, and the new tips, overtime and senior deductions) are not allowed when filing separately.');
+  if(f.joint===false){
+   h+=q('apartAll',`Did you and your spouse live apart for ALL of ${y}?`,yn('fsQ.apartAllYear',f.apartAllYear),'For Social Security benefits, married filing separately only gets the $25,000 base amount if you lived apart all year (IRS Pub. 915). Living together even one day makes up to 85% of benefits taxable immediately.');
+   if(f.apartAllYear!==true) h+=q('apart',`Did you and your spouse live apart for the last 6 months of ${y}?`,yn('fsQ.apart',f.apart),'Living apart the last 6 months can qualify you for the earned income credit (or head of household if you paid over half the cost of a home for your child; see IRS Pub. 501).');
+   h+=q('mfsItem','Is your spouse itemizing deductions on their separate return?',yn('fsQ.spouseItemizes',f.spouseItemizes),'If married filing separately and your spouse itemizes on Schedule A, your standard deduction is $0.');
+   h+=q('spNoInc',`Did your spouse have no gross income in ${y}, is not filing a return, and cannot be claimed as anyone else's dependent?`,yn('fsQ.spouseNoIncome',f.spouseNoIncome),'If yes, you can include your spouse\'s age 65+ or blindness box in your standard deduction.');
+  }
+ }
+ if(f.married===false){
+  h+=q('wid',`Did your spouse die in ${y-2} or ${y-1}?`,yn('fsQ.widowed',f.widowed),'If so and you have a dependent child living with you, you may use the joint-return tax rates for two years.');
+  if(f.widowed===true) h+=q('qss','Do you have a child or stepchild you claim as a dependent who lived with you all year, and you paid over half the cost of your home?',yn('fsQ.qsskid',f.qsskid));
+  if(f.widowed===false||(f.widowed===true&&f.qsskid===false)) h+=q('hoh',`Did you pay more than half the cost of keeping up your home, and did a qualifying child or relative live with you more than half of ${y}?`,yn('fsQ.hoh',f.hoh),'Home costs are rent or mortgage, utilities, repairs, property tax, insurance and food eaten at home. A qualifying person is usually your child; a parent counts even if they don\'t live with you, if you pay over half their support. Head of household gets a bigger standard deduction and lower rates than single.');
+ }
+ const fr=S.fs;
+ if(fr) h+=`<div class="callout ok">Your filing status: <b>${FSN[fr]}</b>. That gives you a ${g('standard deduction')} starting at <b>${money(P().std[fr])}</b>.</div>`;
+ h+=q('age',`How old were you on December 31, ${y}?`,inp('you.age',S.you.age,'age'),'65 or older adds to your standard deduction and may unlock the new senior deduction. You count as 65 if you were born before January 2, '+(y-64)+'.');
+ const showSp = S.fs==='MFJ' || (S.fs==='MFS' && S.fsQ.spouseNoIncome===true);
+ if(showSp) h+=q('spage','How old was your spouse on December 31?',inp('sp.age',S.sp.age,'age'));
+ h+=q('blind',`Were you${showSp?' or your spouse':''} legally blind at year end?`,`<div class="opts"><button class="opt" data-set="you.blind" data-v="${!S.you.blind}" aria-pressed="${S.you.blind}">I was</button>${showSp?`<button class="opt" data-set="sp.blind" data-v="${!S.sp.blind}" aria-pressed="${S.sp.blind}">My spouse was</button>`:''}</div>`,'Legally blind means you need a statement from an eye doctor. It adds to your standard deduction.');
+ h+=q('validssn',`Do you${S.fs==='MFJ'?' (and your spouse)':''} have a Social Security number valid for employment?`,yn('you.validSSN',S.you.validSSN!==false),'A work-valid SSN (issued before the return due date) is required for the earned income credit, the enhanced senior deduction, and the child tax credit (at least one spouse on a joint return under P.L. 119-21). We never ask you to type the number.');
+ h+=q('claim','Can someone else (like a parent) claim you as a dependent?',yn('you.claimable',S.you.claimable),'Students living with parents often are. If yes, your standard deduction is smaller and you can\'t take the earned income credit or student loan interest.');
+ h+=q('dig',`At any time in ${y}, did you receive, sell, swap or otherwise dispose of a digital asset (like crypto or an NFT)?`,yn('digital',S.digital),'Every Form 1040 asks this. Just owning crypto you bought with dollars is "No". If you sold or traded it, you need Form 8949, which this guide does not do.');
+ if(S.digital===true) h+=`<div class="callout">Selling or swapping crypto needs Form 8949 and Schedule D. This guide can't finish that part.</div>`;
+ return h+nav();
+};
+V.family=()=>{ const y=Y();
+ let h=`<h1>Your family</h1><p class="lead">Kids and other people you support can mean big credits: up to ${money(P().ctc)} per child under 17, plus the earned income credit. Add each person. Use a first name or nickname only.</p>`;
+ S.deps.forEach((d,i)=>{ const c=depClass(d);
+  h+=`<div class="dep"><div class="row" style="justify-content:space-between"><input type="text" data-in="deps.${i}.name" value="${esc(d.name)}" placeholder="First name" style="max-width:220px"><button class="btn sm" data-del="deps.${i}">Remove</button></div>
+  <div class="row" style="margin-top:10px"><label>Who are they?</label>${choice('deps.'+i+'.kind',d.kind,[['child','My child, stepchild, foster child, sibling, or their kid'],['rel','A parent or other relative I support']])}</div>
+  <div class="grid" style="margin-top:8px"><div class="box"><div class="bl">Age on Dec 31, ${y}</div>${inp('deps.'+i+'.age',d.age,'age')}</div><div class="box"><div class="bl">Months they lived with you</div>${inp('deps.'+i+'.months',d.months,'0–12')}</div></div>
+  <div class="opts" style="margin-top:10px">${[['ssn','Has an SSN valid for work',d.ssn!==false],['student','Full-time student 5+ months',d.student],['disabled','Permanently disabled',d.disabled],['newborn','Born or died this year',d.newborn],['selfSupport','Paid over half their own living costs',d.selfSupport]].concat(d.kind==='rel'?[['support','I paid over half their support',d.support]]:[]).map(o=>`<button class="opt" data-set="deps.${i}.${o[0]}" data-v="${!o[2]}" aria-pressed="${!!o[2]}">${o[1]}</button>`).join('')}</div>
+  <div class="chips">${c.map(x=>`<span class="pill ${x[1]?'warn':''}">${x[0]}</span>`).join('')}</div></div>`; });
+ h+=`<button class="btn" data-add="deps">+ Add a person</button>`;
+ h+=`<div class="help" style="display:block;margin-top:16px">The rules, simplified: a <b>qualifying child</b> lived with you over half the year, is under 19 (or under 24 and a full-time student, or any age if disabled), and didn't pay over half their own support. Under 17 with an SSN = child tax credit. Other dependents get ${money(P().odc)}. Relatives have extra income and support tests; see IRS Publication 501 before claiming them.</div>`;
+ return h+nav();
+};
+function depClass(d){ const a=+d.age, lived=(+d.months>6)||d.newborn, qc=d.kind!=='rel'&&lived&&(a<19||(a<24&&d.student)||d.disabled)&&!d.selfSupport, ssn=d.ssn!==false, parentSSN=S.you.validSSN!==false, out=[];
+ if(d.age===''||d.age==null) return [['Enter their age',1]];
+ if(qc&&a<17&&ssn&&parentSSN) out.push(['Child tax credit '+money(P().ctc),0]); else if(qc||(d.kind==='rel'&&d.support)) out.push(['Other dependent credit '+money(P().odc),0]);
+ if(qc&&ssn) out.push(['Counts for earned income credit',0]);
+ if(d.kind==='rel'&&d.support) out.push(['Check Pub. 501 income test',1]);
+ if(!out.length) out.push(['Doesn\'t qualify as entered',1]); return out; }
+const EVENTS=[
+ ['w2','Did you work a job where taxes came out of your paycheck?','You\'ll have a W-2 from each employer.'],
+ ['sc','Did you do any freelance work, a side gig, rideshare or delivery driving, or run your own business?','Count it even with no form. Gig apps send a 1099-NEC or 1099-K; cash jobs count too. This goes on Schedule C.'],
+ ['int','Did you earn interest from a bank, credit union or savings bonds?','Form 1099-INT. Even small amounts count.'],
+ ['div','Did you get dividends from stocks or mutual funds?','Form 1099-DIV.'],
+ ['b','Did you sell any stocks, funds, crypto or property?','Form 1099-B or a crypto exchange statement.'],
+ ['g','Did you get unemployment benefits?','Form 1099-G from your state.'],
+ ['ssa','Did you get Social Security benefits?','Form SSA-1099.'],
+ ['r','Did you take money out of a 401(k), IRA or pension, or roll one over?','Form 1099-R.'],
+ ['e98','Did you pay interest on student loans?','Form 1098-E from your loan servicer.'],
+ ['t98','Did you (or a dependent) pay college tuition?','Form 1098-T from the school.'],
+ ['care','Did you pay for child care or adult day care so you could work?','Daycare, after-school programs, summer day camp.'],
+ ['hsa','Did you have a health savings account (HSA)?','Forms 5498-SA or 1099-SA.'],
+ ['a95','Did you have health insurance from HealthCare.gov or a state Marketplace?','Form 1095-A.'],
+ ['m98','Do you own a home with a mortgage?','Form 1098. Only matters if you itemize.'],
+ ['rent','Did you rent out property?','A house, apartment, room or vacation home.']];
+V.docs=()=>{ const left=EVENTS.filter(e=>S.ev[e[0]]===undefined).length;
+ let h=`<h1>What happened in your ${Y()}?</h1><p class="lead">Answer each one, yes or no. Your answers decide which forms you need, so nothing gets missed. ${left?`<b>${left} left to answer.</b>`:'All answered.'}</p>`+dropZone();
+ EVENTS.forEach(e=>{ const v=S.ev[e[0]], st=STOPDOCS[e[0]];
+  h+=q('ev-'+e[0],e[1],`<div class="opts"><button class="opt" data-ev="${e[0]}" data-v="true" aria-pressed="${v===true}">Yes</button><button class="opt" data-ev="${e[0]}" data-v="false" aria-pressed="${v===false}">No</button></div>`+(v===true&&st?`<div class="callout ${st.soft?'note':''}" style="margin-bottom:0"><b>${st.name}:</b> needs ${st.need} ${st.soft?'':'This guide can\'t finish that part yet; everything else still works, but your result will be incomplete.'}</div>`:''),e[2]); });
+ return h+nav();
+};
+function docBlock(k,i,d){ const D=DOCS[k], y=Y();
+ const flds=D.fields.filter(f=>!f.y||(f.y>0?y>=f.y:y<=-f.y));
+ const ownerBar = (k==='w2' && S.fs==='MFJ') ? `<div class="opts" style="gap:6px"><span style="font-size:13px;color:var(--mut)">Whose W-2:</span><button class="opt" style="min-height:34px;padding:4px 10px;font-size:14px" data-set="w2.${i}.owner" data-v="you" aria-pressed="${d.owner!=='spouse'}">You</button><button class="opt" style="min-height:34px;padding:4px 10px;font-size:14px" data-set="w2.${i}.owner" data-v="spouse" aria-pressed="${d.owner==='spouse'}">Spouse</button></div>` : '';
+ return `<div class="doc"><div class="dh"><strong>Form ${D.name}${D.one?'':' #'+(i+1)}</strong>${ownerBar}${D.one||i===0?'':`<button class="btn sm" data-del="${k}.${i}">Remove</button>`}</div><div class="grid">${flds.map(f=>`<div class="box"><div class="bl"><b>Box ${f.box}</b></div><div style="font-size:14px">${f.l}</div>${f.type==='check'?`<button class="opt" style="margin-top:4px" data-set="${k}.${i}.${f.k}" data-v="${!d[f.k]}" aria-pressed="${!!d[f.k]}">${d[f.k]?'Checked':'Not checked'}</button>`:f.type==='text'?`<input type="text" data-in="${k}.${i}.${f.k}" value="${esc(d[f.k])}" placeholder="e.g. 7">`:inp(k+'.'+i+'.'+f.k,d[f.k])}${f.to?`<div class="to">goes to <span>${f.to}</span></div>`:''}</div>`).join('')}</div></div>`; }
+const dropZone=()=>`<div class="drop" id="drop"><b>Have your forms as PDFs?</b> Drop them here or <label style="text-decoration:underline;cursor:pointer">pick files<input type="file" id="docFile" accept="application/pdf,.pdf,image/*" multiple style="position:absolute;left:-9999px"></label>. I'll read the boxes and show you what I found before anything is added.<div style="font-size:14px;color:var(--mut);margin-top:6px">Read on your device only. Files are never uploaded or saved, and the reader ignores names, addresses and ID numbers. Works with W-2, 1099-INT, 1099-DIV, 1099-G, 1099-R, SSA-1099 and 1098-E PDFs downloaded from a payroll site, bank or agency. Phone photos and scans can't be read yet; type those in.</div><div id="found">${foundHTML()}</div></div>`;
+let FOUND=[];
+function foundHTML(){ return FOUND.map((f,i)=>{ if(f.err) return `<div class="found"><b>${esc(f.name)}</b>: ${esc(f.err)}</div>`; const D=DOCS[f.type];
+  const flds=D.fields.filter(x=>x.type!=='check'&&(f.fields[x.k]||['b1','b2','b3','b5','b1a'].includes(x.k)));
+  return `<div class="found"><div class="row" style="justify-content:space-between"><b>${esc(f.name)} → Form ${D.name}</b>${f.year&&f.year!==String(Y())?`<span class="pill warn">This form says ${esc(f.year)}; you're doing ${Y()}</span>`:''}</div>
+  <div class="grid">${flds.map(x=>{const v=f.fields[x.k]; return `<div class="box"><div class="bl"><b>Box ${x.box}</b> ${v?`<span class="sure ${v.sure}">${v.sure==='high'?'found':'double-check'}</span>`:'<span class="sure check">not found</span>'}</div><div style="font-size:14px">${x.l}</div><input type="text" data-found="${i}.${x.k}" value="${v?esc(v.v):''}" placeholder="type it"></div>`}).join('')}</div>
+  ${f.type==='r'?'<div style="font-size:14px;margin-bottom:8px">After adding, check whether the IRA/SEP/SIMPLE box is marked on your paper form and set it below. The reader doesn\'t guess checkboxes.</div>':''}<div class="row"><button class="btn sm pri" data-accept="${i}">Looks right, add it</button><button class="btn sm" data-reject="${i}">Discard</button></div></div>`; }).join(''); }
+let pdfReady=null;
+function pdfLib(){ if(pdfReady) return pdfReady; pdfReady=new Promise((ok,bad)=>{ try{ const lib=window.pdfjsLib; const w=document.getElementById('pdfw'); lib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([w.textContent],{type:'text/javascript'})); ok(lib); }catch(e){ bad(e); } }); return pdfReady; }
+async function readFiles(files){
+  for(const file of files){
+    if(!/pdf$/i.test(file.type)&&!/\.pdf$/i.test(file.name)){ FOUND.push({name:file.name,err:'Photos and images can\'t be read yet. Type these numbers into the form drawing below.'}); continue; }
+    try{ const lib=await pdfLib(); const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,disableFontFace:true}).promise; const items=[];
+      for(let p=1;p<=Math.min(doc.numPages,6);p++){ const pg=await doc.getPage(p); const tc=await pg.getTextContent(); tc.items.forEach(it=>{ if(it.str&&it.str.trim()) items.push({s:it.str,x:it.transform[4],y:it.transform[5],w:it.width,page:p}); }); }
+      if(!items.length){ FOUND.push({name:file.name,err:'This PDF is a scanned picture with no text inside, so it can\'t be read yet. Type the numbers in.'}); continue; }
+      const r=READER.read(items); if(!r.type){ FOUND.push({name:file.name,err:r.note}); continue; } FOUND.push(Object.assign({name:file.name},r));
+    }catch(e){ FOUND.push({name:file.name,err:'Could not open this PDF ('+e.message+').'}); }
+  }
+  const el=document.getElementById('found'); if(el) el.innerHTML=foundHTML();
+}
+function acceptFound(i){ const f=FOUND[i], D=DOCS[f.type]; const entry={}; D.fields.forEach(x=>{ if(f.fields[x.k]) entry[x.k]=String(f.fields[x.k].v); });
+  S.docs[f.type]=true; S.ev[f.type]=true; const list=S[f.type]; const empty=list.findIndex(d=>!Object.values(d).some(v=>v!==''&&v!=null&&v!==false));
+  if(D.one||empty>=0) list[D.one?0:empty]=Object.assign(list[D.one?0:empty]||{},entry); else list.push(entry);
+  FOUND.splice(i,1); if(S.step<4) S.step=4; render(); toast('Added to your Form '+D.name); }
+const LIBF=[
+ ['1040','Form 1040','Your main return. Everything ends up here.','Everyone who files.','built','Form1040'],
+ ['1040-SR','Form 1040-SR','Same as the 1040 in bigger print, with a standard deduction chart, for people 65+.','Optional if you were 65 or older.','built','Form1040SR'],
+ ['Schedule 1','Schedule 1','Extra income (like unemployment) and adjustments (like student loan interest, educator expenses, HSA).','You had income or adjustments beyond wages, interest and dividends.','part','Form1040'],
+ ['Schedule 1-A','Schedule 1-A','The new deductions: no tax on tips, no tax on overtime, car loan interest, and the extra senior deduction.','You got tips or overtime, bought a new car with a loan, or are 65+.','built','Form1040'],
+ ['Schedule 2','Schedule 2','Extra taxes, like the 10% early-withdrawal tax or self-employment tax.','You owe an additional tax.','part','Form1040'],
+ ['Schedule 3','Schedule 3','Other credits (education, child care, foreign tax) and some payments.','You claim one of those credits.','not','Form1040'],
+ ['Schedule 3-A','Schedule 3-A (2026)','New for 2026: where the earned income credit and other refundable credits are reported.','You claim EIC, ACTC or a refundable education/adoption credit.','built','Form1040'],
+ ['Schedule B','Schedule B','Lists each bank or company that paid you interest or dividends.','Interest or ordinary dividends over $1,500, or foreign accounts.','built','ScheduleB'],
+ ['Schedule 8812','Schedule 8812','Child tax credit, credit for other dependents, and the refundable part (ACTC).','You have dependents.','built','Schedule8812'],
+ ['Schedule EIC','Schedule EIC','Lists the children you use for the earned income credit.','You claim EIC with a qualifying child.','built','ScheduleEIC'],
+ ['Schedule A','Schedule A','Itemized deductions: mortgage interest, state and local taxes, big medical bills, charity.','Your itemized total beats the standard deduction.','part','ScheduleA'],
+ ['Schedule C','Schedule C','Profit or loss from a business or side gig.','You were self-employed or got a 1099-NEC / 1099-K for work.','part','ScheduleC'],
+ ['Schedule SE','Schedule SE','Self-employment tax (Social Security and Medicare for the self-employed).','Net self-employment profit of $400 or more.','built','ScheduleSE'],
+ ['Form 8995','Form 8995','Qualified business income deduction: up to 20% off your business profit.','You have Schedule C profit and taxable income under the limit.','built','Form8995'],
+ ['Schedule E','Schedule E','Rental real estate, royalties, partnerships and S corps.','You rented out property or got a K-1.','not','ScheduleE'],
+ ['Schedule D','Schedule D + Form 8949','Gains and losses from selling stocks, funds, crypto or property.','You sold an investment or got a 1099-B.','not','ScheduleD'],
+ ['Form 2441','Form 2441','Child and dependent care credit.','You paid for care so you could work.','not','Form2441'],
+ ['Form 8863','Form 8863','Education credits (American opportunity and lifetime learning).','You paid college tuition (Form 1098-T).','not','Form8863'],
+ ['Form 8889','Form 8889','Health savings account contributions and withdrawals.','You had an HSA.','part','Form8889'],
+ ['Form 8962','Form 8962','Premium tax credit for Marketplace health insurance.','You got Form 1095-A.','not','Form8962'],
+ ['Form 8880','Form 8880','Saver\'s credit for retirement contributions.','Lower income and you put money in a 401(k) or IRA.','not','Form8880'],
+ ['Form 5329','Form 5329','Extra tax on early retirement withdrawals, and its exceptions.','A 1099-R with code 1 (under 59½).','built','Form5329'],
+ ['Form 4137','Form 4137','Social Security and Medicare tax on tips you didn\'t report to your employer.','Unreported cash tips.','not','Form4137'],
+ ['Form 8606','Form 8606','Nondeductible IRA contributions and Roth conversions.','1099-R box 2a blank, or after-tax IRA money.','not','Form8606'],
+ ['Form 8959','Form 8959','Additional Medicare Tax (0.9%) on high wages or self-employment income.','Wages or SE income over $200,000 ($250,000 MFJ, $125,000 MFS).','not','Form8959'],
+ ['Form 8960','Form 8960','Net Investment Income Tax (3.8% NIIT) on investment income at higher AGI.','Investment income with AGI over $200,000 ($250,000 MFJ/QSS, $125,000 MFS).','not','Form8960']];
+V.lib=()=>{ const need=new Set(['1040'].concat(Object.keys(R.forms).flatMap(k=>k.split(' / ')))); const ST={built:['built','Guide does the math'],part:['part','Guide does part of it'],not:['not','Not built yet: reference only']};
+ const cards=LIBF.map(f=>{ const n=need.has(f[0])||[...need].some(x=>x.startsWith(f[0])); return `<div class="lc ${n?'need':''}"><h3>${f[1]}</h3><span class="st ${n?'need':'built'}">${n?'Needed for your return':'Not needed for you'}</span><span class="st ${ST[f[4]][0]}">${ST[f[4]][1]}</span><p>${f[2]}</p><small>When you'd need it: ${f[3]}</small><p><a href="https://www.irs.gov/${f[5]}" target="_blank" rel="noopener">Official form and instructions</a></p></div>`; });
+ return `<h1>Every form, and whether you need it</h1><p class="lead">Forms only show up in your walkthrough when your answers call for them. This page shows the whole set. Yellow ones are needed for the return you've entered so far. Links go to IRS.gov.</p><div class="lib">${cards.join('')}</div><div class="nav"><span></span><button class="btn pri" data-go="${S.step}">Back to my return</button></div>`; };
+const SCF=[['gross','1','Gross receipts or sales','All money customers paid you, including every 1099-NEC box 1 and 1099-K amount (minus refunds the app processor already backed out).'],['returns','2','Returns and allowances','Refunds you gave customers.'],['cogs','4','Cost of goods sold','What you paid for products you resold. Leave blank for services.'],
+ ['ads','8','Advertising',''],['miles','9','Business miles driven','Miles for business only (not your commute). Uses the standard mileage rate instead of gas and repairs.'],['contract','11','Contract labor','People you paid who weren\'t employees.'],['insurance','15','Business insurance (not health)',''],['legal','17','Legal and professional fees',''],['office','18','Office expenses',''],['rent','20b','Rent on business property or equipment',''],['supplies','22','Supplies',''],['travel','24a','Travel (overnight trips)',''],['meals','24b','Business meals (full amount)','Only half is deductible; the guide halves it for you.'],['phone','27a','Phone and internet (business share)','Only the business percentage.'],['other','27a','Other expenses',''],['sqft','30','Home office square feet','Space used only and regularly for the business. Simplified method: $5 per sq ft, up to 300 sq ft.']];
+function scBlock(){ const c=S.sc, f=R&&R.facts?R.facts:{};
+ return `<h2 style="margin-top:18px">Schedule C <small style="font-size:15px;color:var(--mut);font-weight:400">Your business or side gig</small></h2><div class="help">Every dollar you earned on your own goes on line 1, even with no form. Then subtract what you spent to earn it. Your profit gets income tax plus self-employment tax (Social Security and Medicare, about 15.3%). Keep receipts and a mileage log.</div>
+ <div class="doc"><div class="dh"><strong>Schedule C (simplified)</strong><span class="pill">${f.scNet!=null?'Profit so far '+money(f.scNet):''}</span></div><div class="grid">${SCF.map(x=>`<div class="box"><div class="bl"><b>Line ${x[1]}</b></div><div style="font-size:14px">${x[2]}</div>${inp('sc.'+x[0],c[x[0]],x[0]==='miles'?'miles':x[0]==='sqft'?'sq ft':'0')}${x[3]?`<div class="to" style="color:var(--mut)">${x[3]}</div>`:''}</div>`).join('')}</div></div>
+ ${f.seTax?`<div class="callout note">Self-employment tax: <b>${money(f.seTax)}</b>. Half of it (${money(f.halfSE)}) comes back as a deduction. If you expect profit again next year, look at quarterly estimated payments (Form 1040-ES) to avoid a penalty.</div>`:''}`; }
+V.enter=()=>{ const on=Object.keys(DOCS).filter(k=>S.docs[k]);
+ let h=`<div class="sec-head">${SVG.bills}<h1>Copy the numbers from your forms</h1></div><p class="lead">Each drawing matches the real form. Find the box number, type the amount (dollars are fine, skip cents). The yellow tag shows where that number lands on your 1040. Leave a box empty if it's blank on yours.</p>`+dropZone();
+ if(!on.length&&!S.docs.sc) h+=`<div class="callout note">You didn't answer yes to any income on the last step. Go back and answer the questions.</div>`;
+ if(S.docs.sc) h+=scBlock();
+ on.forEach(k=>{ if(!S[k].length) S[k].push({}); h+=`<h2 style="margin-top:18px">${DOCS[k].name} <small style="font-size:15px;color:var(--mut);font-weight:400">${DOCS[k].what}</small></h2><div class="help">${DOCS[k].help}</div>`; S[k].forEach((d,i)=>h+=docBlock(k,i,d)); if(!DOCS[k].one) h+=`<button class="btn sm" data-add="${k}" style="margin-bottom:10px">+ Another ${DOCS[k].name}</button>`; });
+ return h+nav();
+};
+V.breaks=()=>{ const y=Y(), Pk=P(), mfj=S.fs==='MFJ';
+ let h=`<div class="sec-head">${SVG.coins}<h1>Tax breaks you might get</h1></div><p class="lead">These lower your taxable income. Skip anything that doesn't apply. The guide already handles your standard deduction, age, kids and student loan interest.</p>`;
+ const hasTips=S.w2.some(w=>+w.tp||+w.tips25), hasOT=S.w2.some(w=>+w.tt||+w.ot25);
+ if(hasTips) h+=q('tipocc','Is your job one where people customarily got tips before 2025 (server, bartender, hairstylist, delivery driver, etc.)?',yn('ded.tipOcc',S.ded.tipOcc),`The "no tax on tips" deduction (up to ${money(Pk.tips.max)}) only covers jobs on the Treasury's tipped-occupation list. ${y>=2026?'Your W-2 box 14b should show the occupation code.':''} Married couples must file jointly.`);
+ if(hasOT) h+=`<div class="callout note">Your overtime goes to the new overtime deduction (up to ${money(Pk.overtime.max.other)}, ${money(Pk.overtime.max.MFJ)} jointly). Only the extra "half" of time-and-a-half counts, not your whole overtime pay.</div>`;
+ h+=q('edu','Were you a K-12 teacher, aide, counselor or principal (or an early-childhood educator from 2026) who bought classroom supplies?',`<div class="row">${inp('ded.educatorYou',S.ded.educatorYou,'your amount')}${mfj?inp('ded.educatorSpouse',S.ded.educatorSpouse,'spouse amount'):''}</div>`,`Up to ${money(Pk.educator)} each, for 900+ hours of work in a school year. Goes to Schedule 1.`);
+ h+=q('car',`Did you pay interest on a loan for a new car, SUV, pickup, van or motorcycle bought after 2024?`,`<div class="row">${inp('ded.carInt',S.ded.carInt,'interest paid')}</div>${+S.ded.carInt?`<div style="margin-top:10px">Was it brand new, final-assembled in the U.S., for personal use, and the loan secured by the vehicle?</div>`+yn('ded.carQual',S.ded.carQual):''}`,`New deduction, up to ${money(Pk.car.max)}. Your lender's statement (Form 1098-VLI starting 2026) shows the interest. The vehicle's assembly location is on the window sticker or VIN decoder.`);
+ if(Pk.charity&&!S.ded.itemize) h+=q('char',`Did you give cash to charity in ${y}?`,inp('ded.charity',S.ded.charity,'total cash gifts'),`New for ${y}: you can deduct up to ${money(Pk.charity.S)} (${money(Pk.charity.MFJ)} jointly) without itemizing. Cash, check or card only, to qualified charities. Keep receipts.`);
+ if(S.docs.hsa) h+=q('hsa','HSA deduction from Form 8889, line 13',inp('ded.hsa',S.ded.hsa),'Fill out Form 8889 first (free on IRS.gov). Don\'t include money your employer put in through payroll; that\'s already left out of your W-2 box 1.');
+ if(S.r.some(r=>isEarlyCode(r.code))) h+=q('early','Does an exception to the 10% early-withdrawal tax apply (disability, certain medical bills, first home from an IRA, etc.)?',yn('ded.earlyExc',S.ded.earlyExc),'Without an exception, money taken out before 59½ gets an extra 10% tax on Form 5329.');
+ h+=q('item','Do you want to itemize instead (mortgage interest, big medical bills, state and local taxes)?',yn('ded.itemize',S.ded.itemize)+(S.ded.itemize?`<div style="margin-top:10px">Your Schedule A total (line 17): ${inp('ded.itemized',S.ded.itemized)}</div>`:''),`Only worth it if your itemized total beats your standard deduction (${money(R?R.lines['12e']&&!S.ded.itemize?R.lines['12e'].v:Pk.std[S.fs||'S']:Pk.std[S.fs||'S'])}). This guide doesn't build Schedule A, but it will compare the two and use the bigger one.`);
+ return h+nav();
+};
+V.pay=()=>{ const wh=R?R.lines['25d'].v:0;
+ return `<h1>What you already paid</h1><p class="lead">Taxes you paid during the year count against what you owe.</p>
+ <div class="callout ok">${g('withholding','Withholding')} from your forms: <b>${money(wh)}</b>. Already added from every box 2, box 4 and SSA box 6 you entered.</div>
+ ${q('est',`Did you send the IRS estimated tax payments for ${Y()} (or apply last year's refund)?`,inp('pay.est',S.pay.est,'total paid'),'Check your IRS Online Account or bank records. Include the January payment made in the next year if it was for this tax year.')}
+ ${nav('See my result')}`; };
+
+const ORDER=['1a','1z','2a','2b','3a','3b','4a','4b','5a','5b','6a','6b','7a','8','9','10','11a','12e','12f','13a','13b','14','15','16','17','18','19','20','22','23','24a','25d','26','27a','28','32a','33','34','37'];
+function f1040(){ if(!R) return '';
+ const res=R.result.refund!=null?`<div class="res r"><div class="res-top"><div><small>Estimated refund</small><div class="big">${money(R.result.refund)}</div></div>${SVG.refund}</div></div>`:`<div class="res o"><div class="res-top"><div><small>Estimated amount you owe</small><div class="big">${money(R.result.owe)}</div></div>${SVG.owe}</div></div>`;
+ const sec={'1a':'Income','10':'Adjustments','12e':'Deductions','16':'Tax and credits','25d':'Payments','34':'Result','37':'Result'};
+ let rows=''; ORDER.forEach(id=>{ const l=R.lines[id]; if(!l||l.no===null) return; if(sec[id]) rows+=`<div class="fl sec">${sec[id]}</div>`;
+  const ch=prevLines[id]!==undefined&&prevLines[id]!==l.v; rows+=`<div class="fl ${l.v?'on':''} ${ch?'flash':''}" title="${esc(l.src)}"><span class="n">${esc(l.no)}</span><span>${esc(l.label)}</span><span class="v">${l.v?money(l.v):'–'}</span></div>`; });
+ ORDER.forEach(id=>{ if(R.lines[id]) prevLines[id]=R.lines[id].v; });
+ return `<button class="btn sm mclose" data-mclose style="float:right">Close</button><h3>Your Form 1040, live</h3><p style="font-size:13px;color:var(--mut);margin:0 0 10px">${FSN[S.fs]||'Filing status not set yet'} · ${Y()}${P().status==='draft'?' · draft IRS numbers':''}. Highlighted lines have amounts.</p>${res}${rows}`; }
+
+V.result=()=>{ const L=R.lines, v=id=>L[id]?L[id].v:0;
+ const out=R.result.refund!=null;
+ let h=`<div class="done-banner"><div class="row" style="gap:12px">${out?SVG.refund:SVG.owe}<div><h2>Walkthrough complete!</h2><p>You mapped your Form 1040 step by step, and not a single number left your device.</p></div></div><button class="btn sm hi" id="replayConfetti" type="button">Replay confetti</button></div><h1>${out?'You should get back about '+money(R.result.refund):'You will owe about '+money(R.result.owe)}</h1><p class="lead">For ${Y()}, filing as ${FSN[S.fs]||'(choose a filing status)'}. Here's how the IRS gets there, then the map of where every number came from.</p>`;
+ if(!S.fs) h+=`<div class="callout">Finish the filing status questions on the "You" step. Until then the guide assumes Single.</div>`;
+ const holds=R.pending.concat(Object.keys(STOPDOCS).filter(k=>S.docs[k]).map(k=>STOPDOCS[k].name+': needs '+STOPDOCS[k].need));
+ if(holds.length) h+=`<div class="callout"><b>Not finished yet (${holds.length})</b><ul style="margin:6px 0 0 18px;padding:0">${holds.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>These are held, not counted as zero. Your real result may change.</div>`;
+ const max=Math.max(v('9'),v('33'),v('24a'),1), w=x=>Math.max(0,Math.min(100,x/max*100)).toFixed(1)+'%';
+ const wf=[[`Total income`,v('9'),0,v('9')],[`− Adjustments`,v('10'),v('11a'),v('9'),1],['= '+g('AGI'),v('11a'),0,v('11a')],['− Deductions',v('14'),v('15'),v('11a'),1],['= '+g('taxable income','Taxable income'),v('15'),0,v('15')],['Tax on that',v('16'),0,v('16')],['− Credits',v('16')+v('17')-v('22'),v('22'),v('18'),1],['+ Other taxes',v('23'),v('22'),v('24a')],['= Total tax',v('24a'),0,v('24a')],['Paid + '+g('refundable','refundable credits'),v('33'),0,v('33'),0,1]];
+ h+=`<h2>How the math works</h2><div class="wf">${wf.map(r=>`<div class="r"><span>${r[0]}</span><div class="bar"><i class="${r[4]?'minus':''} ${r[5]?'hl':''}" style="left:${r[4]?w(r[2]):'0%'};width:${r[4]?w(r[3]-r[2]):w(r[1])}"></i></div><span class="v">${money(r[1])}</span></div>`).join('')}</div>`;
+ h+=`<p style="font-size:15px;color:var(--mut)">Total tax ${money(v('24a'))} vs. paid ${money(v('33'))}: ${out?'you paid more, so the difference comes back to you.':'you paid less, so you owe the difference by the April deadline.'}</p>`;
+ h+=`<h2 style="margin-top:26px">What plugs into what</h2><p class="lead">Hover or tap any box to light up its path. Left to right: your documents, the worksheets and schedules they pass through, the 1040 line they land on, and your result.</p><div class="map" id="map"></div>`;
+ h+=`<h2 style="margin-top:26px">Forms to fill out <button class="btn sm" id="libBtn2" style="vertical-align:middle">See every form</button></h2><table class="stack"><thead><tr><th>Form</th><th>Why you need it</th></tr></thead><tbody><tr><td><b>Form 1040</b></td><td>Your main return. Copy the line amounts below onto it.</td></tr>${Object.keys(R.forms).map(f=>`<tr><td><b>${esc(f)}</b></td><td>${esc(R.forms[f])}</td></tr>`).join('')}</tbody></table>`;
+ if(R.notes.length) h+=`<h3 style="margin-top:20px">Heads-up</h3><ul>${R.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
+ h+=`<h2 style="margin-top:26px">Every line, with where it came from</h2><div class="scroll"><table class="stack"><thead><tr><th>Line</th><th>What it is</th><th>Amount</th><th>Came from</th></tr></thead><tbody>${ORDER.filter(id=>L[id]&&L[id].no!==null&&(L[id].v||['9','11a','15','24a','33'].includes(id))).map(id=>`<tr><td>${esc(L[id].no)}</td><td>${esc(L[id].label)}</td><td class="num">${money(L[id].v)}</td><td>${esc(L[id].src)}</td></tr>`).join('')}</tbody></table></div>`;
+ h+=`<h2 style="margin-top:26px">What to do next</h2><ol><li>Get the official ${Y()} Form 1040 and the schedules listed above at <a href="https://www.irs.gov/forms-instructions" target="_blank" rel="noopener">IRS.gov/forms-instructions</a>.</li><li>Copy each line amount, then check every line against the IRS instructions. Fix anything in the "Not finished yet" box first.</li><li>File for free: if you qualify, use <a href="https://www.irs.gov/filing/irs-free-file-do-your-taxes-for-free" target="_blank" rel="noopener">IRS Free File</a>, or type your numbers into Free File Fillable Forms, or mail the paper forms.</li><li>Keep your forms and this summary for at least 3 years.</li></ol>
+ <div class="row" style="margin-top:14px"><button class="btn" id="copySum">Copy summary</button><button class="btn" data-go="0">Start over or change answers</button></div>
+ <div class="callout note" style="margin-top:18px">Educational estimate only, not tax advice. Numbers from ${esc(P().source)}. The guide covers W-2 wages, interest, dividends, unemployment, Social Security, pensions and IRAs, common deductions, child and earned income credits. It covers simple Schedule C side businesses. It does not cover investment sales, rentals, Marketplace insurance, education or child care credits, AMT, or state taxes.</div>`;
+ return h; };
+
+// ---------- flow map ----------
+function mapData(){ const L=R.lines, v=id=>L[id]?L[id].v:0, no=id=>L[id]?L[id].no:id, N=[], E=[];
+ const n=(id,col,t,amt)=>{ if(!N.find(x=>x.id===id)) N.push({id,col,t,amt}); }, e=(a,b)=>E.push([a,b]);
+ const sum=(arr,k)=>arr.reduce((s,d)=>s+(+d[k]||0),0);
+ if(S.docs.w2&&sum(S.w2,'b1')){ n('w2b1',0,'W-2 box 1',sum(S.w2,'b1')); n('l1a',2,'Line '+no('1a')+' wages',v('1a')); e('w2b1','l1a'); }
+ if(S.docs.w2&&(sum(S.w2,'tt')+sum(S.w2,'tp')+sum(S.w2,'ot25')+sum(S.w2,'tips25'))&&v('13a')){ n('w2ot',0,Y()>=2026?'W-2 box 12 TT/TP':'Overtime / tips records',0); n('s1a',1,'Schedule 1-A',v('13a')); e('w2ot','s1a'); }
+ if(S.docs.int&&v('2b')){ n('int1',0,'1099-INT box 1, 3',v('2b')); if(R.forms['Schedule B']){n('schb',1,'Schedule B',0);e('int1','schb');e('schb','l2b');} else e('int1','l2b'); n('l2b',2,'Line 2b interest',v('2b')); }
+ if(S.docs.div&&v('3b')){ n('div1',0,'1099-DIV box 1a',v('3b')); n('l3b',2,'Line 3b dividends',v('3b')); if(R.forms['Schedule B']){n('schb',1,'Schedule B',0);e('div1','schb');e('schb','l3b');} else e('div1','l3b'); }
+ if(v('3a')||v('7a')){ n('div2',0,'1099-DIV box 1b, 2a',v('3a')+v('7a')); n('qdcg',1,'Capital gain tax worksheet',0); e('div2','qdcg'); e('qdcg','l16'); }
+ if(S.docs.sc&&R.facts.scNet){ n('scin',0,'Business income & expenses',R.facts.scNet); n('schc',1,'Schedule C profit',R.facts.scNet); e('scin','schc'); n('s1',1,'Schedule 1',0); e('schc','s1'); n('l8',2,'Line 8 other income',v('8')); e('s1','l8'); if(R.facts.seTax){ n('schse',1,'Schedule SE',R.facts.seTax); e('schc','schse'); n('l23',2,'Line 23 other taxes',v('23')); e('schse','l23'); n('s1adj',1,'Schedule 1, Part II',v('10')); e('schse','s1adj'); } if(v('13b')){ n('f8995',1,'Form 8995 (QBI)',v('13b')); e('schc','f8995'); n('l13q',2,'Line '+no('13b')+' QBI deduction',v('13b')); e('f8995','l13q'); } }
+ if(S.docs.g&&sum(S.g,'b1')){ n('g1',0,'1099-G box 1',sum(S.g,'b1')); n('s1',1,'Schedule 1',0); n('l8',2,'Line 8 other income',v('8')); e('g1','s1'); e('s1','l8'); }
+ if(S.docs.ssa&&v('6a')){ n('ssa5',0,'SSA-1099 box 5',v('6a')); n('ssw',1,'Social Security worksheet',0); n('l6b',2,'Line 6b taxable SS',v('6b')); e('ssa5','ssw'); e('ssw','l6b'); }
+ if(S.docs.r&&(v('4a')||v('5a'))){ n('r1',0,'1099-R box 1, 2a',v('4a')+v('5a')); n('l45',2,'Lines 4b / 5b',v('4b')+v('5b')); e('r1','l45'); if(v('23')){ n('f5329',1,'Form 5329 → Sch. 2',v('23')); e('r1','f5329'); n('l23',2,'Line 23 other taxes',v('23')); e('f5329','l23'); } }
+ if(v('10')){ n('s1adj',1,'Schedule 1, Part II',v('10')); n('l10',2,'Line 10 adjustments',v('10')); e('s1adj','l10'); if(S.docs.e98&&+S.e98[0].b1){ n('e98',0,'1098-E box 1',+S.e98[0].b1); e('e98','s1adj'); } }
+ n('you',0,'You: status, age'+(S.deps.length?', family':''),0); n('std',1,(S.ded.itemize&&L['12e'].label.startsWith('Item')?'Schedule A':'Standard deduction chart'),v('12e')); e('you','std'); n('l12',2,'Line '+no('12e')+' deduction',v('12e')); e('std','l12');
+ if(v('13a')){ n('s1a',1,'Schedule 1-A',v('13a')); n('l13',2,'Line '+no('13a')+' Sch. 1-A',v('13a')); e('s1a','l13'); if(L['13a'].src.includes('senior')) e('you','s1a'); if(+S.ded.carInt) { n('car',0,'Car loan statement',+S.ded.carInt); e('car','s1a'); } }
+ n('l16',2,'Line 16 tax',v('16'));
+ n('l9',2,'Line 9 total income',v('9')); n('l11',2,'Line '+no('11a')+' AGI',v('11a')); e('l9','l11');
+ ['l1a','l2b','l3b','l8','l6b','l45'].forEach(x=>{ if(N.find(y=>y.id===x)) e(x,'l9'); });
+ if(N.find(y=>y.id==='l10')) e('l10','l11');
+ n('l15',2,'Line 15 taxable income',v('15')); e('l11','l15'); ['l12','l13','l13q'].forEach(x=>{ if(N.find(y=>y.id===x)) e(x,'l15'); }); e('l15','l16');
+ if(v('19')||v('28')){ n('s8812',1,'Schedule 8812',v('19')+v('28')); e('you','s8812'); n('l19',2,'Line 19 child credit',v('19')); e('s8812','l19'); if(v('28')){ n('l28',2,'Line 28 ACTC',v('28')); e('s8812','l28'); } }
+ if(v('27a')){ n('eic',1,'EIC worksheet + table',v('27a')); e('you','eic'); if(N.find(x=>x.id==='w2b1')) e('w2b1','eic'); n('l27',2,'Line 27a EIC',v('27a')); e('eic','l27'); }
+ if(v('25d')){ n('wh',0,'Withholding boxes (2, 4, 6)',v('25d')); n('l25',2,'Line 25d withheld',v('25d')); e('wh','l25'); }
+ n('l24',2,'Line '+no('24a')+' total tax',v('24a')); e('l16','l24'); if(N.find(x=>x.id==='l19')) e('l19','l24'); if(N.find(x=>x.id==='l23')) e('l23','l24');
+ const res=R.result.refund!=null?['Refund',R.result.refund]:['You owe',R.result.owe];
+ n('res',3,res[0],res[1]); e('l24','res'); ['l25','l27','l28'].forEach(x=>{ if(N.find(y=>y.id===x)) e(x,'res'); });
+ const ord=['l1a','l2b','l3b','l45','l6b','l8','l9','l10','l11','l12','l13','l13q','l15','l16','l19','l23','l24','l25','l27','l28']; N.forEach((x,i)=>x.k=x.col*1000+(x.col===2?(ord.indexOf(x.id)+1||900):i)); N.sort((a,b)=>a.k-b.k);
+ return {N,E}; }
+function drawMap(){ const m=$('#map'); if(!m) return; const {N,E}=mapData(), heads=['Your documents','Worksheets & schedules','Form 1040 lines','Result'];
+ const nm=id=>(N.find(x=>x.id===id)||{}).t||'';
+ m.innerHTML=`<svg id="msvg"></svg>`+heads.map((hd,c)=>`<div class="col"><h4>${hd}</h4>${N.filter(x=>x.col===c).map(x=>{const to=E.filter(e=>e[0]===x.id).map(e=>nm(e[1])); return `<div class="node" data-node="${x.id}" tabindex="0"><b>${esc(x.t)}</b>${x.amt?`<span>${money(x.amt)}</span>`:''}${to.length?`<em>→ ${esc(to.join(', '))}</em>`:''}</div>`}).join('')}</div>`).join('');
+ m._E=E; paths(); }
+function paths(){ const m=$('#map'), s=$('#msvg'); if(!m||!s) return; const mb=m.getBoundingClientRect(); let p='';
+ m._E.forEach(([a,b])=>{ const A=m.querySelector(`[data-node="${a}"]`), B=m.querySelector(`[data-node="${b}"]`); if(!A||!B) return; const ra=A.getBoundingClientRect(), rb=B.getBoundingClientRect();
+  let x1=ra.right-mb.left, y1=ra.top+ra.height/2-mb.top, x2=rb.left-mb.left, y2=rb.top+rb.height/2-mb.top;
+  if(Math.abs(ra.left-rb.left)<5){ x1=ra.right-mb.left; x2=rb.right-mb.left; const dx=Math.min(18,8+Math.abs(y2-y1)/30); p+=`<path data-e="${a}|${b}" d="M${x1},${y1} C${x1+dx},${y1} ${x2+dx},${y2} ${x2},${y2}"/>`; return; }
+  if(x2<x1){ x1=ra.left-mb.left; x2=rb.right-mb.left; }
+  const cx=(x1+x2)/2; p+=`<path data-e="${a}|${b}" d="M${x1},${y1} C${cx},${y1} ${cx},${y2} ${x2},${y2}"/>`; });
+ s.innerHTML=p; }
+function lightMap(id){ const m=$('#map'); if(!m) return; if(!id){ m.querySelectorAll('.node').forEach(x=>x.classList.remove('dim','lit')); m.querySelectorAll('path').forEach(x=>x.classList.remove('lit')); return; }
+ const E=m._E, on=new Set([id]); let grow=true; const fw=new Set([id]), bw=new Set([id]);
+ while(grow){ grow=false; E.forEach(([a,b])=>{ if(fw.has(a)&&!fw.has(b)){fw.add(b);grow=true} if(bw.has(b)&&!bw.has(a)){bw.add(a);grow=true} }); }
+ fw.forEach(x=>on.add(x)); bw.forEach(x=>on.add(x));
+ m.querySelectorAll('.node').forEach(x=>{ const k=x.dataset.node; x.classList.toggle('lit',k===id); x.classList.toggle('dim',!on.has(k)); });
+ m.querySelectorAll('path').forEach(x=>{ const [a,b]=x.dataset.e.split('|'); x.classList.toggle('lit',(fw.has(a)&&fw.has(b))||(bw.has(a)&&bw.has(b))); }); }
+const ro=new ResizeObserver(()=>paths());
+
+// ---------- render ----------
+function render(focus){
+ calc(); renderSteps();
+ const main=$('#main'); main.className='main '+($('#guided').checked?'guided':'');
+ const pct=Math.round((S.step/(STEPS.length-1))*100);
+ const prog=`<div class="progwrap" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Walkthrough progress"><div class="progbar" style="width:${pct}%"></div></div>`;
+ main.innerHTML=VIEW==='lib'?V.lib():prog+V[STEPS[S.step][1]]();
+ $('#f1040').innerHTML=f1040();
+ $('#mbar').innerHTML=R.result.refund!=null?`<span>Refund so far <b>${money(R.result.refund)}</b></span><button class="btn sm" data-open1040>See my 1040</button>`:`<span>You owe so far <b>${money(R.result.owe)}</b></span><button class="btn sm" data-open1040>See my 1040</button>`;
+ if(S.step===7){ drawMap(); ro.observe($('#map')); }
+ if(focus){ const el=document.querySelector(`[data-in="${focus}"]`); if(el){ el.focus(); const n=el.value.length; try{el.setSelectionRange(n,n)}catch(e){} } }
+ save(); }
+function softRender(){ calc(); $('#f1040').innerHTML=f1040(); const mb=$('#mbar'); mb.querySelector('b').textContent=money(R.result.refund!=null?R.result.refund:R.result.owe); save(); }
+function setPath(path,val){ const k=path.split('.'); let o=S; for(let i=0;i<k.length-1;i++){ if(o[k[i]]==null) o[k[i]]={}; o=o[k[i]]; } o[k[k.length-1]]=val; }
+function getPath(path){ return path.split('.').reduce((o,k)=>o==null?o:o[k],S); }
+function delPath(path){ const k=path.split('.'), i=+k.pop(); getPath(k.join('.')).splice(i,1); }
+
+function yearSelect(){ $('#year').innerHTML=Object.keys(PACKS).sort().reverse().map(k=>`<option value="${esc(k)}" ${k===S.year?'selected':''}>${esc(k)}${PACKS[k].status==='draft'?' (IRS draft)':PACKS[k].custom?' (added by you)':''}</option>`).join(''); }
+function toast(t){ const el=$('#toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display='none',2200); }
+function toastHTML(h){ const el=$('#toast'); el.innerHTML=h; el.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display='none',2500); }
+function modal(html){ $('#mbody').innerHTML=html; $('#modal').classList.add('on'); }
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+
+document.addEventListener('click',ev=>{ const t=ev.target.closest('button,[data-node]'); if(!t) return; const d=t.dataset;
+ if(d.node){ lightMap(d.node); return; }
+ if(t.id==='libBtn2'){ VIEW='lib'; render(); window.scrollTo(0,0); return; }
+ if(t.id==='libBtn'){ VIEW=VIEW==='lib'?'steps':'lib'; render(); window.scrollTo(0,0); return; }
+ if(d.accept!=null){ acceptFound(+d.accept); return; }
+ if(d.reject!=null){ FOUND.splice(+d.reject,1); $('#found').innerHTML=foundHTML(); return; }
+ if(t.id==='replayConfetti'){ fireConfetti(); return; }
+ if(d.go!=null){ VIEW='steps'; const s=+d.go; if(s<0||s>7) return; if(s>0&&!S.accepted) return; const prev=S.step; S.step=s; render(); window.scrollTo(0,0); if(s>prev&&STEP_CHEER[prev]) toastHTML(SVG.coinMini+STEP_CHEER[prev]); if(s===7&&!celebratedResult){ celebratedResult=true; setTimeout(fireConfetti,180); } return; }
+ if(d.set){ let v=d.v; v=v==='true'?true:v==='false'?false:v; setPath(d.set,v); if(d.set==='fsQ.married'){ S.fsQ={married:v}; } if(d.set==='fsQ.widowed'){ delete S.fsQ.qsskid; delete S.fsQ.hoh; } render(); return; }
+ if(d.ev){ const v=d.v==='true'; S.ev[d.ev]=v; S.docs[d.ev]=v; render(); const el=document.getElementById('q-ev-'+d.ev); if(el){ const nx=el.nextElementSibling; if(nx&&v===false&&nx.id&&nx.id.startsWith('q-ev')) nx.scrollIntoView({block:'center',behavior:'smooth'}); } return; }
+ if(d.tog){ setPath(d.tog,!getPath(d.tog)); render(); return; }
+ if(d.add){ if(d.add==='deps') S.deps.push({name:'',kind:'child',age:'',months:'12',ssn:true}); else S[d.add].push({}); render(); return; }
+ if(d.del){ delPath(d.del); render(); return; }
+ if(d.help){ $('#q-'+d.help).classList.toggle('showhelp'); return; }
+ if(d.open1040!=null){ $('#f1040').classList.add('open'); return; }
+ if(d.mclose!=null){ $('#f1040').classList.remove('open'); return; }
+ if(t.id==='copySum'){ const L=R.lines; const txt=`Canon Tax Guide (educational estimate) - Tax year ${Y()} - ${FSN[S.fs]||''}\n`+ORDER.filter(id=>L[id]&&L[id].no!==null&&L[id].v).map(id=>`Line ${L[id].no}  ${L[id].label}: ${money(L[id].v)}  [${L[id].src}]`).join('\n')+`\nForms: Form 1040, ${Object.keys(R.forms).join(', ')}\nNot finished: ${R.pending.length?R.pending.join(' | '):'none'}\nVerify everything with IRS instructions before filing.`;
+  navigator.clipboard.writeText(txt).then(()=>toast('Summary copied'),()=>modal(`<h3>Copy this</h3><textarea style="width:100%;height:300px">${esc(txt)}</textarea><div class="nav"><span></span><button class="btn" data-close>Close</button></div>`)); return; }
+ if(t.id==='addYear'){ modal(`<h2>Add a tax year</h2><p>Each year is a small data pack: the standard deduction, tax brackets, credit amounts and limits from that year's IRS instructions. To add one, copy the current pack, change every number to the new year's IRS figures, and paste it back.</p><div class="row"><button class="btn sm" id="copyPack">Copy the ${esc(S.year)} pack as a template</button>${inFrame?'':'<button class="btn sm" id="dlPack">Download it</button>'}</div><p style="margin-top:14px"><label for="packIn"><b>Paste a pack</b> (or pick a .json file)</label></p><textarea id="packIn" style="width:100%;height:160px" placeholder='{"id":"2027", ...}'></textarea><input type="file" id="packFile" accept=".json,application/json" style="margin-top:8px"><div id="packMsg" style="margin-top:8px"></div><div class="nav"><button class="btn" data-close>Cancel</button><button class="btn pri" id="packAdd">Add year</button></div>`); return; }
+ if(t.id==='copyPack'){ const txt=JSON.stringify(P(),(k,v)=>v===Infinity?'Infinity':v,1); navigator.clipboard.writeText(txt).then(()=>toast('Pack copied'),()=>{$('#packIn').value=txt;}); return; }
+ if(t.id==='dlPack'){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(P(),(k,v)=>v===Infinity?'Infinity':v,1)],{type:'application/json'})); a.download='canon-tax-pack-'+S.year+'.json'; a.click(); return; }
+ if(t.id==='packAdd'){ const msg=$('#packMsg'); try{ const p=JSON.parse($('#packIn').value); const need=['id','year','std','addlStd','brackets','qdcg0','qdcg15','ctc','actc','odc','ctcPhase','eic','ss','sli','educator','tips','overtime','car','senior','schBThreshold','lineMap'];
+   const miss=need.filter(k=>!(k in p)); if(miss.length) throw new Error('Missing: '+miss.join(', ')); if(!/^\d{4}$/.test(String(p.id))) throw new Error('id must be a 4-digit year');
+   ['S','MFJ','MFS','HOH'].forEach(f=>{ if(!Array.isArray(p.brackets[f])) throw new Error('brackets.'+f+' missing'); });
+   p.status='custom'; p.custom=true; p.source=p.source||'Added by you'; fixInf(p); PACKS[p.id]=p;
+   let all={}; try{ all=JSON.parse(store.getItem(PKEY)||'{}'); }catch(e){} all[p.id]=p; try{ store.setItem(PKEY,JSON.stringify(all,(k,v)=>v===Infinity?'Infinity':v)); }catch(e){}
+   S.year=String(p.id); yearSelect(); $('#modal').classList.remove('on'); render(); toast('Added '+p.id); }catch(e){ msg.innerHTML=`<span style="color:var(--bad)">${esc(e.message)}</span>`; } return; }
+ if(t.id==='saveBtn'){ const txt=JSON.stringify(S); modal(`<h2>Save or load your answers</h2><p>${store?'Your answers already save in this browser automatically.':'This browser blocks automatic saving.'} To move them to another device, copy this code and paste it there.</p><textarea id="stateTxt" style="width:100%;height:120px">${esc(txt)}</textarea><div class="row" style="margin-top:8px"><button class="btn sm" id="copyState">Copy</button><button class="btn sm" id="loadState">Load what's pasted</button><button class="btn sm" id="wipe">Erase everything</button></div><div class="nav"><span></span><button class="btn" data-close>Close</button></div>`); return; }
+ if(t.id==='copyState'){ navigator.clipboard.writeText($('#stateTxt').value).then(()=>toast('Copied'),()=>toast('Select the text and copy it')); return; }
+ if(t.id==='loadState'){ try{ S=Object.assign(blank(),JSON.parse($('#stateTxt').value)); if(!PACKS[S.year]) S.year='2026'; yearSelect(); $('#modal').classList.remove('on'); render(); toast('Loaded'); }catch(e){ toast('That code is not valid'); } return; }
+ if(t.id==='wipe'){ if(t.dataset.sure){ S=blank(); try{store&&store.removeItem(KEY)}catch(e){} yearSelect(); $('#modal').classList.remove('on'); render(); toast('Erased'); } else { t.dataset.sure=1; t.textContent='Tap again to erase'; } return; }
+ if(d.close!=null){ $('#modal').classList.remove('on'); return; }
+});
+document.addEventListener('input',ev=>{ const t=ev.target;
+ if(t.id==='accept'){ S.accepted=t.checked; $('#startBtn').disabled=!t.checked; renderSteps(); save(); return; }
+ if(t.dataset.found){ const [i,k]=t.dataset.found.split('.'); const f=FOUND[+i]; f.fields[k]=t.value===''?undefined:{v:t.value,sure:'high'}; if(t.value==='') delete f.fields[k]; return; }
+ if(t.dataset.in){ setPath(t.dataset.in,t.value); if(/^deps\./.test(t.dataset.in)&&/(age|months)$/.test(t.dataset.in)){ render(t.dataset.in); return; } if(/^(you|sp)\.age$/.test(t.dataset.in)){ softRender(); return; } softRender(); }
+});
+document.addEventListener('change',ev=>{ if(ev.target.id==='year'){ S.year=ev.target.value; prevLines={}; render(); }
+ if(ev.target.id==='guided') render();
+ if(ev.target.id==='docFile'){ readFiles([...ev.target.files]); ev.target.value=''; }
+ if(ev.target.id==='packFile'){ const f=ev.target.files[0]; if(f) f.text().then(t=>$('#packIn').value=t); } });
+document.addEventListener('mouseover',ev=>{ const n=ev.target.closest('[data-node]'); if(n) lightMap(n.dataset.node); else if(ev.target.closest('#map')==null) lightMap(null); });
+document.addEventListener('focusin',ev=>{ const n=ev.target.closest('[data-node]'); if(n) lightMap(n.dataset.node); });
+document.addEventListener('dragover',ev=>{ const d=ev.target.closest('#drop'); if(d){ ev.preventDefault(); d.classList.add('over'); } });
+document.addEventListener('dragleave',ev=>{ const d=ev.target.closest('#drop'); if(d) d.classList.remove('over'); });
+document.addEventListener('drop',ev=>{ const d=ev.target.closest('#drop'); if(d){ ev.preventDefault(); d.classList.remove('over'); readFiles([...ev.dataTransfer.files]); } });
+$('#modal').addEventListener('click',ev=>{ if(ev.target.id==='modal') $('#modal').classList.remove('on'); });
+yearSelect(); render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
+}
+</script>
+</body>
+</html>

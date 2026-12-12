@@ -1,0 +1,17 @@
+{
+  "name": "Canon Tax Guide",
+  "short_name": "Tax Guide",
+  "description": "Free, offline-first educational walkthrough for U.S. federal Form 1040.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#146C43",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
