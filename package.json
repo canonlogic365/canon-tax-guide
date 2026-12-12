@@ -1,0 +1,15 @@
+{
+  "name": "canon-tax-guide",
+  "version": "0.4.0",
+  "description": "Free, offline-first educational U.S. Form 1040 walkthrough with on-device PDF box reader",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "test": "node tests/regression.js && node tests/scen.js",
+    "test:verify": "node tests/verify.js",
+    "test:reader": "node tests/reader-test.js"
+  },
+  "dependencies": {
+    "pdfjs-dist": "3.11.174"
+  }
+}
