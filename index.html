@@ -226,6 +226,10 @@ function r(n){ return Math.round(n); }                       // whole-dollar rou
 function half(n){ return Math.floor(n + 0.5); }
 function num(v){ var n = parseFloat(String(v == null ? "" : v).replace(/[$,\s]/g, "")); return isFinite(n) ? n : 0; }
 function bk(fs){ return fs === "QSS" ? "MFJ" : fs; }
+// Two different "lived apart" tests: EIC needs the last 6 months, the Social Security worksheet needs ALL year.
+function mfsFlags(q){ q = q || {}; return { mfsEICok: q.apart === true || q.apartAll === true || q.apartAllYear === true, mfsApart: q.apartAll === true || q.apartAllYear === true }; }
+// Who a W-2 belongs to on a joint return: "you" or "spouse" (UI stores it as owner, tests use who). null = not marked.
+function w2Who(w){ var x = w.who != null ? w.who : w.owner; return x === "spouse" ? "spouse" : (x === "you" ? "you" : null); }
 function isEarlyCode(code){
   var s = String(code || "").trim().toUpperCase();
   if (!s) return false;
@@ -292,6 +296,10 @@ function compute(I, P){
   var TY = P || PACKS[I.year] || PACK2026;
   function lineNo(id){ return (id in TY.lineMap) ? TY.lineMap[id] : id; }
   var fs = I.fs, mfj = fs === "MFJ", key = mfj ? "MFJ" : "other";
+  // Valid-SSN flags. The older I.noValidSSN means nobody on the return has a valid SSN.
+  var youNoSSN = !!(I.youNoSSN || I.noValidSSN), spNoSSN = mfj && !!(I.spNoSSN || I.noValidSSN);
+  var anyNoSSN = youNoSSN || spNoSSN;                          // EIC: every filer needs a valid SSN
+  var ctcSSNok = mfj ? !(youNoSSN && spNoSSN) : !youNoSSN;     // CTC/ACTC: one spouse is enough on a joint return (P.L. 119-21)
   var out = { lines: {}, notes: [], pending: [], stops: [], forms: {} };
   function L(id, label, val, src){ out.lines[id] = { no: lineNo(id), label: label, v: r(val), src: src }; return r(val); }
   function form(name, why){ out.forms[name] = why; }
@@ -339,7 +347,10 @@ function compute(I, P){
     if (scNet < 0) out.notes.push("Your business shows a loss of $" + r(-scNet) + ". It reduces your other income here, but at-risk and hobby-loss rules can limit that. Check the Schedule C instructions.");
     var seBaseAmt = scNet * .9235;
     if (seBaseAmt >= 400){
-      var ownW2 = (I.w2 || []).filter(function(w){ return w.owner !== "spouse"; });
+      // Only the self-employed person's own W-2 wages use up the SS wage base. sc.who and w.who/w.owner are "you" (default) or "spouse".
+      var seWho = sc.who === "spouse" ? "spouse" : "you";
+      var ownW2 = (I.w2 || []).filter(function(w){ return (w2Who(w) || "you") === seWho; });
+      if (mfj && (I.w2 || []).length && (sc.who == null || (I.w2 || []).some(function(w){ return w2Who(w) == null; }))) out.pending.push("Mark whose W-2 each one is (yours or your spouse's) and whose business this is. Schedule SE only counts the Social Security wages of the person who ran the business. Until you mark them, each W-2 is treated as yours and the business as yours.");
       var ssWages = ownW2.reduce(function(t,w){ return t + num(w.b3) + num(w.b7); }, 0);
       var ssRoom = Math.max(0, TY.seBase - ssWages);
       seTax = half(Math.min(seBaseAmt, ssRoom) * .124 + seBaseAmt * .029);
@@ -463,7 +474,7 @@ function compute(I, P){
     var age = num(d.age), lived = num(d.months) > 6 || d.bornThisYear || d.born2026;
     var qc = lived && (age < 19 || (age < 24 && d.student) || d.disabled) && !d.supportsSelf;
     if (qc && age < 17 && d.ssn){
-      if (I.noValidSSN){ nODC++; ctcBlockedByParentSSN = true; }
+      if (!ctcSSNok){ nODC++; ctcBlockedByParentSSN = true; }
       else nCTC++;
     }
     else if (qc || d.relative) nODC++;
@@ -492,8 +503,8 @@ function compute(I, P){
     if (inv > TY.eic.invLimit){ ok = false; why.push("investment income over $" + TY.eic.invLimit.toLocaleString()); }
     if (I.claimable){ ok = false; why.push("someone can claim you as a dependent"); }
     if (k === 0 && !(I.ageYou >= 25 && I.ageYou < 65) && !(mfj && I.ageSp >= 25 && I.ageSp < 65)){ ok = false; why.push("with no qualifying child you (or your spouse) must be 25–64"); }
-    if (fs === "MFS" && !I.mfsEICok){ ok = false; why.push("married filing separately only qualifies if you lived apart the last 6 months of " + TY.year); }
-    if (I.noValidSSN){ ok = false; why.push("you (and your spouse) need a valid SSN"); }
+    if (fs === "MFS" && (!I.mfsEICok || k === 0)){ ok = false; why.push("married filing separately only qualifies if you have a qualifying child and lived apart from your spouse for the last 6 months of " + TY.year); }
+    if (anyNoSSN){ ok = false; why.push("you (and your spouse) need a valid SSN"); }
     if (ok && earnedInc > 0){
       var a = eicLookup(earnedInc, k, fs, TY), th = (mfj ? TY.eic.thMFJ : TY.eic.thOther)[k];
       eic = AGI >= th && AGI !== earnedInc ? Math.min(a, eicLookup(AGI, k, fs, TY)) : a;
@@ -518,7 +529,7 @@ function compute(I, P){
   out.facts = { scNet: scNet, seTax: seTax, halfSE: halfSE, AGI: AGI, TI: TI, earned: earnedInc, nCTC: nCTC, nODC: nODC, nEIC: nEIC, invIncome: inv };
   return out;
 }
-if (typeof module !== "undefined") module.exports = { PACKS: PACKS, TY: TY, taxOn: taxOn, bracketTax: bracketTax, eicLookup: eicLookup, qdcgTax: qdcgTax, ssTaxable: ssTaxable, compute: compute, phaseDown: phaseDown, isEarlyCode: isEarlyCode };
+if (typeof module !== "undefined") module.exports = { PACKS: PACKS, TY: TY, taxOn: taxOn, bracketTax: bracketTax, eicLookup: eicLookup, qdcgTax: qdcgTax, ssTaxable: ssTaxable, compute: compute, phaseDown: phaseDown, isEarlyCode: isEarlyCode, mfsFlags: mfsFlags };
 
 </script>
 <script>
@@ -537,7 +548,7 @@ var READER = (function(){
     ['w2',  /\bW-2\b|Wage and Tax Statement/i]
   ];
   var LABELS = {
-    w2:  { b1: [/(^|\s)1\s+Wages,? tips,? other comp/i, /^Wages,? tips,? other comp/i], b2: [/(^|\s)2\s+Federal income tax withheld/i, /^Federal income tax withheld/i], b3: [/(^|\s)3\s+Social security wages/i, /^Social security wages/i] },
+    w2:  { b1: [/(^|\s)1\s+Wages,? tips,? other comp/i, /^Wages,? tips,? other comp/i], b2: [/(^|\s)2\s+Federal income tax withheld/i, /^Federal income tax withheld/i], b3: [/(^|\s)3\s+Social security wages/i, /^Social security wages/i], b7: [/(^|\s)7\s+Social security tips/i, /^Social security tips/i] },
     int: { b1: [/(^|\s)1\s+Interest income/i, /^Interest income$/i], b3: [/(^|\s)3\s+Interest on U\.?S\.? Savings Bonds/i], b4: [/(^|\s)4\s+Federal income tax withheld/i], b8: [/(^|\s)8\s+Tax-exempt interest/i] },
     div: { b1a: [/1a\s+Total ordinary dividends/i], b1b: [/1b\s+Qualified dividends/i], b2a: [/2a\s+Total capital gain/i], b4: [/(^|\s)4\s+Federal income tax withheld/i] },
     g:   { b1: [/(^|\s)1\s+Unemployment compensation/i], b4: [/(^|\s)4\s+Federal income tax withheld/i] },
@@ -734,7 +745,7 @@ const g=(t,label)=>`<span class="glo" tabindex="0" title="${esc(GLO[t])}">${esc(
 // ---------- documents ----------
 const DOCS={
  w2:{name:'W-2',what:'From a job (wages)',fields:[
-   {k:'b1',box:'1',l:'Wages, tips, other compensation',to:'Line 1a'},{k:'b2',box:'2',l:'Federal income tax withheld',to:'Line 25a'},{k:'b3',box:'3',l:'Social security wages',to:'Schedule SE (only if you have a side business)'},
+   {k:'b1',box:'1',l:'Wages, tips, other compensation',to:'Line 1a'},{k:'b2',box:'2',l:'Federal income tax withheld',to:'Line 25a'},{k:'b3',box:'3',l:'Social security wages',to:'Schedule SE (only if you have a side business)'},{k:'b7',box:'7',l:'Social security tips',to:'Schedule SE (only if you have a side business)'},
    {k:'tt',box:'12 code TT',l:'Qualified overtime (if shown)',to:'Schedule 1-A',y:2026},{k:'tp',box:'12 code TP',l:'Cash tips (if shown)',to:'Schedule 1-A',y:2026},
    {k:'ot25',box:'Pay stubs',l:'Overtime premium paid (the "half" in time-and-a-half)',to:'Schedule 1-A',y:-2025},{k:'tips25',box:'7 / records',l:'Tips you received',to:'Schedule 1-A',y:-2025}],
    help:'Your employer mails or posts this by early February. Box 1 is usually lower than your total pay because things like 401(k) contributions come out first. That is normal.'},
@@ -871,7 +882,7 @@ V.docs=()=>{ const left=EVENTS.filter(e=>S.ev[e[0]]===undefined).length;
 };
 function docBlock(k,i,d){ const D=DOCS[k], y=Y();
  const flds=D.fields.filter(f=>!f.y||(f.y>0?y>=f.y:y<=-f.y));
- const ownerBar = (k==='w2' && S.fs==='MFJ') ? `<div class="opts" style="gap:6px"><span style="font-size:13px;color:var(--mut)">Whose W-2:</span><button class="opt" style="min-height:34px;padding:4px 10px;font-size:14px" data-set="w2.${i}.owner" data-v="you" aria-pressed="${d.owner!=='spouse'}">You</button><button class="opt" style="min-height:34px;padding:4px 10px;font-size:14px" data-set="w2.${i}.owner" data-v="spouse" aria-pressed="${d.owner==='spouse'}">Spouse</button></div>` : '';
+ const ownerBar = (k==='w2' && S.fs==='MFJ') ? `<div class="opts" style="gap:6px"><span style="font-size:13px;color:var(--mut)">Whose W-2:</span><button class="opt" style="min-height:34px;padding:4px 10px;font-size:14px" data-set="w2.${i}.owner" data-v="you" aria-pressed="${d.owner==='you'||d.who==='you'}">You</button><button class="opt" style="min-height:34px;padding:4px 10px;font-size:14px" data-set="w2.${i}.owner" data-v="spouse" aria-pressed="${d.owner==='spouse'||d.who==='spouse'}">Spouse</button></div>` : '';
  return `<div class="doc"><div class="dh"><strong>Form ${D.name}${D.one?'':' #'+(i+1)}</strong>${ownerBar}${D.one||i===0?'':`<button class="btn sm" data-del="${k}.${i}">Remove</button>`}</div><div class="grid">${flds.map(f=>`<div class="box"><div class="bl"><b>Box ${f.box}</b></div><div style="font-size:14px">${f.l}</div>${f.type==='check'?`<button class="opt" style="margin-top:4px" data-set="${k}.${i}.${f.k}" data-v="${!d[f.k]}" aria-pressed="${!!d[f.k]}">${d[f.k]?'Checked':'Not checked'}</button>`:f.type==='text'?`<input type="text" data-in="${k}.${i}.${f.k}" value="${esc(d[f.k])}" placeholder="e.g. 7">`:inp(k+'.'+i+'.'+f.k,d[f.k])}${f.to?`<div class="to">goes to <span>${f.to}</span></div>`:''}</div>`).join('')}</div></div>`; }
 const dropZone=()=>`<div class="drop" id="drop"><b>Have your forms as PDFs?</b> Drop them here or <label style="text-decoration:underline;cursor:pointer">pick files<input type="file" id="docFile" accept="application/pdf,.pdf,image/*" multiple style="position:absolute;left:-9999px"></label>. I'll read the boxes and show you what I found before anything is added.<div style="font-size:14px;color:var(--mut);margin-top:6px">Read on your device only. Files are never uploaded or saved, and the reader ignores names, addresses and ID numbers. Works with W-2, 1099-INT, 1099-DIV, 1099-G, 1099-R, SSA-1099 and 1098-E PDFs downloaded from a payroll site, bank or agency. Phone photos and scans can't be read yet; type those in.</div><div id="found">${foundHTML()}</div></div>`;
 let FOUND=[];
@@ -931,7 +942,7 @@ const SCF=[['gross','1','Gross receipts or sales','All money customers paid you,
  ['ads','8','Advertising',''],['miles','9','Business miles driven','Miles for business only (not your commute). Uses the standard mileage rate instead of gas and repairs.'],['contract','11','Contract labor','People you paid who weren\'t employees.'],['insurance','15','Business insurance (not health)',''],['legal','17','Legal and professional fees',''],['office','18','Office expenses',''],['rent','20b','Rent on business property or equipment',''],['supplies','22','Supplies',''],['travel','24a','Travel (overnight trips)',''],['meals','24b','Business meals (full amount)','Only half is deductible; the guide halves it for you.'],['phone','27a','Phone and internet (business share)','Only the business percentage.'],['other','27a','Other expenses',''],['sqft','30','Home office square feet','Space used only and regularly for the business. Simplified method: $5 per sq ft, up to 300 sq ft.']];
 function scBlock(){ const c=S.sc, f=R&&R.facts?R.facts:{};
  return `<h2 style="margin-top:18px">Schedule C <small style="font-size:15px;color:var(--mut);font-weight:400">Your business or side gig</small></h2><div class="help">Every dollar you earned on your own goes on line 1, even with no form. Then subtract what you spent to earn it. Your profit gets income tax plus self-employment tax (Social Security and Medicare, about 15.3%). Keep receipts and a mileage log.</div>
- <div class="doc"><div class="dh"><strong>Schedule C (simplified)</strong><span class="pill">${f.scNet!=null?'Profit so far '+money(f.scNet):''}</span></div><div class="grid">${SCF.map(x=>`<div class="box"><div class="bl"><b>Line ${x[1]}</b></div><div style="font-size:14px">${x[2]}</div>${inp('sc.'+x[0],c[x[0]],x[0]==='miles'?'miles':x[0]==='sqft'?'sq ft':'0')}${x[3]?`<div class="to" style="color:var(--mut)">${x[3]}</div>`:''}</div>`).join('')}</div></div>
+ ${S.fs==='MFJ'?`<div class="opts" style="gap:6px;margin-bottom:10px"><span style="font-size:13px;color:var(--mut)">Whose business:</span><button class="opt" style="min-height:34px;padding:4px 10px;font-size:14px" data-set="sc.who" data-v="you" aria-pressed="${c.who==='you'}">You</button><button class="opt" style="min-height:34px;padding:4px 10px;font-size:14px" data-set="sc.who" data-v="spouse" aria-pressed="${c.who==='spouse'}">Spouse</button></div>`:''}<div class="doc"><div class="dh"><strong>Schedule C (simplified)</strong><span class="pill">${f.scNet!=null?'Profit so far '+money(f.scNet):''}</span></div><div class="grid">${SCF.map(x=>`<div class="box"><div class="bl"><b>Line ${x[1]}</b></div><div style="font-size:14px">${x[2]}</div>${inp('sc.'+x[0],c[x[0]],x[0]==='miles'?'miles':x[0]==='sqft'?'sq ft':'0')}${x[3]?`<div class="to" style="color:var(--mut)">${x[3]}</div>`:''}</div>`).join('')}</div></div>
  ${f.seTax?`<div class="callout note">Self-employment tax: <b>${money(f.seTax)}</b>. Half of it (${money(f.halfSE)}) comes back as a deduction. If you expect profit again next year, look at quarterly estimated payments (Form 1040-ES) to avoid a penalty.</div>`:''}`; }
 V.enter=()=>{ const on=Object.keys(DOCS).filter(k=>S.docs[k]);
  let h=`<div class="sec-head">${SVG.bills}<h1>Copy the numbers from your forms</h1></div><p class="lead">Each drawing matches the real form. Find the box number, type the amount (dollars are fine, skip cents). The yellow tag shows where that number lands on your 1040. Leave a box empty if it's blank on yours.</p>`+dropZone();
