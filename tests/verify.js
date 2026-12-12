@@ -21,10 +21,11 @@ function parse(file, startPat, endPat, width) {
   return Object.values(rows);
 }
 
-const irsDir = process.env.IRS_TXT_DIR || '/workspace/tmp/tax_guide_review/irs';
+const irsDir = process.env.TAXTXT || process.env.IRS_TXT_DIR || '/workspace/tmp/tax_guide_review/irs';
+function pick(names) { for (const n of names) { const f = path.join(irsDir, n); if (fs.existsSync(f)) return f; } return path.join(irsDir, names[0]); }
 const targets = [
   ['2026', path.join(irsDir, 'i1040gi--dft.txt'), '2026 Tax Table', 'Tax Computation Worksheet', '2026 Earned Income Credit (EIC) Table', '2026 Tax Table'],
-  ['2025', path.join(irsDir, 'i1040gi.txt'), '2025 Tax Table', 'Tax Computation Worksheet', '2025 Earned Income Credit (EIC) Table', '2025 Tax Table'],
+  ['2025', pick(['i1040gi.txt', '01_CFI_1040_CORE_TY2025.txt']), '2025 Tax Table', 'Tax Computation Worksheet', '2025 Earned Income Credit (EIC) Table', '2025 Tax Table'],
 ];
 
 let totalBad = 0;

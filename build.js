@@ -3,7 +3,7 @@ const path = require('path');
 
 const d = __dirname;
 const t = fs.readFileSync(path.join(d, 'template.html'), 'utf8');
-const pj = process.env.PDFJS || path.join(path.dirname(require.resolve('pdfjs-dist/package.json')), 'build');
+const pj = process.env.PDFJS || path.join(path.dirname(require.resolve('pdfjs-dist/package.json')), 'build');   // resolves to node_modules/pdfjs-dist/build (pdfjs-dist 3.11.174)
 
 const out = t
   .replace('/*ENGINE*/', () => fs.readFileSync(path.join(d, 'engine.js'), 'utf8'))

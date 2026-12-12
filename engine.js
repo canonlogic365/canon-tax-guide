@@ -73,6 +73,10 @@ function r(n){ return Math.round(n); }                       // whole-dollar rou
 function half(n){ return Math.floor(n + 0.5); }
 function num(v){ var n = parseFloat(String(v == null ? "" : v).replace(/[$,\s]/g, "")); return isFinite(n) ? n : 0; }
 function bk(fs){ return fs === "QSS" ? "MFJ" : fs; }
+// Two different "lived apart" tests: EIC needs the last 6 months, the Social Security worksheet needs ALL year.
+function mfsFlags(q){ q = q || {}; return { mfsEICok: q.apart === true || q.apartAll === true || q.apartAllYear === true, mfsApart: q.apartAll === true || q.apartAllYear === true }; }
+// Who a W-2 belongs to on a joint return: "you" or "spouse" (UI stores it as owner, tests use who). null = not marked.
+function w2Who(w){ var x = w.who != null ? w.who : w.owner; return x === "spouse" ? "spouse" : (x === "you" ? "you" : null); }
 function isEarlyCode(code){
   var s = String(code || "").trim().toUpperCase();
   if (!s) return false;
@@ -139,6 +143,10 @@ function compute(I, P){
   var TY = P || PACKS[I.year] || PACK2026;
   function lineNo(id){ return (id in TY.lineMap) ? TY.lineMap[id] : id; }
   var fs = I.fs, mfj = fs === "MFJ", key = mfj ? "MFJ" : "other";
+  // Valid-SSN flags. The older I.noValidSSN means nobody on the return has a valid SSN.
+  var youNoSSN = !!(I.youNoSSN || I.noValidSSN), spNoSSN = mfj && !!(I.spNoSSN || I.noValidSSN);
+  var anyNoSSN = youNoSSN || spNoSSN;                          // EIC: every filer needs a valid SSN
+  var ctcSSNok = mfj ? !(youNoSSN && spNoSSN) : !youNoSSN;     // CTC/ACTC: one spouse is enough on a joint return (P.L. 119-21)
   var out = { lines: {}, notes: [], pending: [], stops: [], forms: {} };
   function L(id, label, val, src){ out.lines[id] = { no: lineNo(id), label: label, v: r(val), src: src }; return r(val); }
   function form(name, why){ out.forms[name] = why; }
@@ -186,7 +194,10 @@ function compute(I, P){
     if (scNet < 0) out.notes.push("Your business shows a loss of $" + r(-scNet) + ". It reduces your other income here, but at-risk and hobby-loss rules can limit that. Check the Schedule C instructions.");
     var seBaseAmt = scNet * .9235;
     if (seBaseAmt >= 400){
-      var ownW2 = (I.w2 || []).filter(function(w){ return w.owner !== "spouse"; });
+      // Only the self-employed person's own W-2 wages use up the SS wage base. sc.who and w.who/w.owner are "you" (default) or "spouse".
+      var seWho = sc.who === "spouse" ? "spouse" : "you";
+      var ownW2 = (I.w2 || []).filter(function(w){ return (w2Who(w) || "you") === seWho; });
+      if (mfj && (I.w2 || []).length && (sc.who == null || (I.w2 || []).some(function(w){ return w2Who(w) == null; }))) out.pending.push("Mark whose W-2 each one is (yours or your spouse's) and whose business this is. Schedule SE only counts the Social Security wages of the person who ran the business. Until you mark them, each W-2 is treated as yours and the business as yours.");
       var ssWages = ownW2.reduce(function(t,w){ return t + num(w.b3) + num(w.b7); }, 0);
       var ssRoom = Math.max(0, TY.seBase - ssWages);
       seTax = half(Math.min(seBaseAmt, ssRoom) * .124 + seBaseAmt * .029);
@@ -310,7 +321,7 @@ function compute(I, P){
     var age = num(d.age), lived = num(d.months) > 6 || d.bornThisYear || d.born2026;
     var qc = lived && (age < 19 || (age < 24 && d.student) || d.disabled) && !d.supportsSelf;
     if (qc && age < 17 && d.ssn){
-      if (I.noValidSSN){ nODC++; ctcBlockedByParentSSN = true; }
+      if (!ctcSSNok){ nODC++; ctcBlockedByParentSSN = true; }
       else nCTC++;
     }
     else if (qc || d.relative) nODC++;
@@ -339,8 +350,8 @@ function compute(I, P){
     if (inv > TY.eic.invLimit){ ok = false; why.push("investment income over $" + TY.eic.invLimit.toLocaleString()); }
     if (I.claimable){ ok = false; why.push("someone can claim you as a dependent"); }
     if (k === 0 && !(I.ageYou >= 25 && I.ageYou < 65) && !(mfj && I.ageSp >= 25 && I.ageSp < 65)){ ok = false; why.push("with no qualifying child you (or your spouse) must be 25–64"); }
-    if (fs === "MFS" && !I.mfsEICok){ ok = false; why.push("married filing separately only qualifies if you lived apart the last 6 months of " + TY.year); }
-    if (I.noValidSSN){ ok = false; why.push("you (and your spouse) need a valid SSN"); }
+    if (fs === "MFS" && (!I.mfsEICok || k === 0)){ ok = false; why.push("married filing separately only qualifies if you have a qualifying child and lived apart from your spouse for the last 6 months of " + TY.year); }
+    if (anyNoSSN){ ok = false; why.push("you (and your spouse) need a valid SSN"); }
     if (ok && earnedInc > 0){
       var a = eicLookup(earnedInc, k, fs, TY), th = (mfj ? TY.eic.thMFJ : TY.eic.thOther)[k];
       eic = AGI >= th && AGI !== earnedInc ? Math.min(a, eicLookup(AGI, k, fs, TY)) : a;
@@ -365,4 +376,4 @@ function compute(I, P){
   out.facts = { scNet: scNet, seTax: seTax, halfSE: halfSE, AGI: AGI, TI: TI, earned: earnedInc, nCTC: nCTC, nODC: nODC, nEIC: nEIC, invIncome: inv };
   return out;
 }
-if (typeof module !== "undefined") module.exports = { PACKS: PACKS, TY: TY, taxOn: taxOn, bracketTax: bracketTax, eicLookup: eicLookup, qdcgTax: qdcgTax, ssTaxable: ssTaxable, compute: compute, phaseDown: phaseDown, isEarlyCode: isEarlyCode };
+if (typeof module !== "undefined") module.exports = { PACKS: PACKS, TY: TY, taxOn: taxOn, bracketTax: bracketTax, eicLookup: eicLookup, qdcgTax: qdcgTax, ssTaxable: ssTaxable, compute: compute, phaseDown: phaseDown, isEarlyCode: isEarlyCode, mfsFlags: mfsFlags };

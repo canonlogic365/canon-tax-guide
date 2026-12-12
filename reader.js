@@ -13,7 +13,7 @@ var READER = (function(){
     ['w2',  /\bW-2\b|Wage and Tax Statement/i]
   ];
   var LABELS = {
-    w2:  { b1: [/(^|\s)1\s+Wages,? tips,? other comp/i, /^Wages,? tips,? other comp/i], b2: [/(^|\s)2\s+Federal income tax withheld/i, /^Federal income tax withheld/i], b3: [/(^|\s)3\s+Social security wages/i, /^Social security wages/i] },
+    w2:  { b1: [/(^|\s)1\s+Wages,? tips,? other comp/i, /^Wages,? tips,? other comp/i], b2: [/(^|\s)2\s+Federal income tax withheld/i, /^Federal income tax withheld/i], b3: [/(^|\s)3\s+Social security wages/i, /^Social security wages/i], b7: [/(^|\s)7\s+Social security tips/i, /^Social security tips/i] },
     int: { b1: [/(^|\s)1\s+Interest income/i, /^Interest income$/i], b3: [/(^|\s)3\s+Interest on U\.?S\.? Savings Bonds/i], b4: [/(^|\s)4\s+Federal income tax withheld/i], b8: [/(^|\s)8\s+Tax-exempt interest/i] },
     div: { b1a: [/1a\s+Total ordinary dividends/i], b1b: [/1b\s+Qualified dividends/i], b2a: [/2a\s+Total capital gain/i], b4: [/(^|\s)4\s+Federal income tax withheld/i] },
     g:   { b1: [/(^|\s)1\s+Unemployment compensation/i], b4: [/(^|\s)4\s+Federal income tax withheld/i] },
