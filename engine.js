@@ -32,7 +32,7 @@ var PACK2026 = {
   charity: { S: 1000, HOH: 1000, MFS: 1000, QSS: 1000, MFJ: 2000 },
   seBase: 184500, qbiTh: { S: 201750, HOH: 201750, QSS: 201750, MFS: 201775, MFJ: 403500 }, qbiMin: 400, mileage: 0.725,
   schBThreshold: 1500,
-  // Form 8880 saver's credit (IRS Notice 2025-67: top limits $80,500 / $60,375 / $40,250)
+  // Form 8880 saver's credit (IRS Notice 2025-67 top limits; joint = 2x and HOH = 1.5x the single tiers by law). From 2027 the Saver's Match replaces it: drop "saver" from a 2027 pack.
   saver: { tiers: { MFJ: [48500, 52500, 80500], HOH: [36375, 39375, 60375], other: [24250, 26250, 40250] }, max: 2000 }
 };
 var PACK2025 = {

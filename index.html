@@ -149,6 +149,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
 .sweep .it:first-of-type{border-top:0}.sweep .it p{margin:0;flex:1 1 280px;font-size:15px}.sweep .it small{display:block;color:var(--mut)}
 .sweep .ans{font-size:14px;color:var(--skyink);margin-top:4px}
 @media(prefers-reduced-motion:reduce){.enter{animation:none}}
+@media(max-width:720px){.rail li{flex:none}.rail #focusWrap{display:block;margin-top:6px}.rail #focusWrap small{display:none}.sweep .it .opts{flex:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -165,7 +166,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
 </header>
 <div class="wrap" id="wrap">
   <nav class="rail" aria-label="Steps"><ol id="steps"></ol>
-    <div class="mode"><label><input type="checkbox" id="focusMode"> One question at a time</label><br><small>Shows one card at a time. Turn off to see the whole step.</small></div>
+    <div class="mode" id="focusWrap"><label><input type="checkbox" id="focusMode"> One question at a time</label><br><small>Shows one card at a time. Turn off to see the whole step.</small></div>
     <div class="mode"><label><input type="checkbox" id="guided" checked> Explain everything</label><br><small>Turn off if you've done this before. Every question keeps its <b>?</b> button.</small></div>
   </nav>
   <main class="main" id="main"></main>
