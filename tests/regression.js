@@ -147,4 +147,23 @@ test('7. Built index.html has strict CSP, zero Google Fonts, zero em-dashes, mon
   assert(!html.includes('\u2014'), 'index.html must not contain em-dashes');
 });
 
+
+// Saver's credit (Form 8880), added with the face lift
+test('8880a. Single AGI $24,000 with $1,500 401(k) gets 50%', () => {
+  const res = E.compute({ year: '2026', fs: 'S', ageYou: 30, w2: [{ b1: 24000, ret: 1500 }] });
+  assert.strictEqual(res.facts.saver, 750);
+});
+test('8880b. 10% tier, capped at $2,000 of contributions', () => {
+  const res = E.compute({ year: '2026', fs: 'S', ageYou: 30, w2: [{ b1: 30000 }], saver: { iraYou: 3000 } });
+  assert.strictEqual(res.facts.saver, 200);
+});
+test('8880c. Over the limit gets nothing', () => {
+  const res = E.compute({ year: '2026', fs: 'S', ageYou: 30, w2: [{ b1: 45000 }], saver: { iraYou: 3000 } });
+  assert.strictEqual(res.facts.saver, 0);
+});
+test('8880d. Saver credit reduces tax before the child tax credit limit (line 20 + line 19 <= line 18)', () => {
+  const res = E.compute({ year: '2026', fs: 'HOH', ageYou: 30, w2: [{ b1: 30000, ret: 2000 }], deps: [{ age: 5, months: 12, ssn: true }] });
+  assert.ok(line(res, '19') + line(res, '20') <= line(res, '18'));
+  assert.strictEqual(line(res, '20'), res.facts.saverUsed);
+});
 console.log('\nAll ' + passed + ' regression tests PASSED.');

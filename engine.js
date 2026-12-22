@@ -31,7 +31,9 @@ var PACK2026 = {
   senior: { per: 6000, phase: { MFJ: 150000, other: 75000 }, rate: .06 },
   charity: { S: 1000, HOH: 1000, MFS: 1000, QSS: 1000, MFJ: 2000 },
   seBase: 184500, qbiTh: { S: 201750, HOH: 201750, QSS: 201750, MFS: 201775, MFJ: 403500 }, qbiMin: 400, mileage: 0.725,
-  schBThreshold: 1500
+  schBThreshold: 1500,
+  // Form 8880 saver's credit (IRS Notice 2025-67: top limits $80,500 / $60,375 / $40,250)
+  saver: { tiers: { MFJ: [48500, 52500, 80500], HOH: [36375, 39375, 60375], other: [24250, 26250, 40250] }, max: 2000 }
 };
 var PACK2025 = {
   id: "2025", status: "final", year: 2025,
@@ -63,7 +65,8 @@ var PACK2025 = {
   senior: { per: 6000, phase: { MFJ: 150000, other: 75000 }, rate: .06 },
   charity: null,
   seBase: 176100, qbiTh: { S: 197300, HOH: 197300, QSS: 197300, MFS: 197300, MFJ: 394600 }, qbiMin: 0, mileage: 0.70,
-  schBThreshold: 1500
+  schBThreshold: 1500,
+  saver: { tiers: { MFJ: [47500, 51000, 79000], HOH: [35625, 38250, 59250], other: [23750, 25500, 39500] }, max: 2000 }
 };
 var PACKS = { "2026": PACK2026, "2025": PACK2025 };
 var TY = PACK2026;
@@ -75,6 +78,25 @@ function num(v){ var n = parseFloat(String(v == null ? "" : v).replace(/[$,\s]/g
 function bk(fs){ return fs === "QSS" ? "MFJ" : fs; }
 // Two different "lived apart" tests: EIC needs the last 6 months, the Social Security worksheet needs ALL year.
 function mfsFlags(q){ q = q || {}; return { mfsEICok: q.apart === true || q.apartAll === true || q.apartAllYear === true, mfsApart: q.apartAll === true || q.apartAllYear === true }; }
+/* Form 8880 saver's credit. I.saver = { iraYou, iraSp, distYou, distSp, studentYou, studentSp }; W-2 field ret = box 12 D/E/G/AA/BB total */
+function saverCredit(I, AGI, fs, TY, out){
+  var v = I.saver || {}, T = TY.saver; if (!T) return 0;
+  var retYou = 0, retSp = 0;
+  (I.w2 || []).forEach(function(w){ if (fs === "MFJ" && w2Who(w) === "spouse") retSp += num(w.ret); else retYou += num(w.ret); });
+  var cYou = retYou + num(v.iraYou), cSp = fs === "MFJ" ? retSp + num(v.iraSp) : 0;
+  if (cYou + cSp <= 0) return 0;
+  if (I.claimable){ out.notes.push("Saver's credit isn't allowed if someone can claim you as a dependent."); return 0; }
+  var key = fs === "MFJ" ? "MFJ" : fs === "HOH" ? "HOH" : "other", t = T.tiers[key];
+  var rate = AGI <= t[0] ? .5 : AGI <= t[1] ? .2 : AGI <= t[2] ? .1 : 0;
+  if (!rate){ out.notes.push("Saver's credit: your AGI is over $" + t[2].toLocaleString() + ", the limit for your filing status, so it's $0."); return 0; }
+  var you = (num(I.ageYou) >= 18 || !I.ageYou) && !v.studentYou ? Math.min(T.max, Math.max(0, cYou - num(v.distYou))) : 0;
+  var sp = fs === "MFJ" && (num(I.ageSp) >= 18 || !I.ageSp) && !v.studentSp ? Math.min(T.max, Math.max(0, cSp - num(v.distSp))) : 0;
+  if (v.studentYou && cYou) out.notes.push("Full-time students can't take the saver's credit, so your contributions don't count.");
+  if (!I.ageYou) out.pending.push("Enter your age: the saver's credit needs you to be 18 or older.");
+  var k = r((you + sp) * rate);
+  if (k > 0) out.forms["Form 8880"] = "Saver's credit: $" + r(you + sp) + " of retirement savings × " + rate * 100 + "% (rate for your AGI) = $" + k + ".";
+  return k;
+}
 // Who a W-2 belongs to on a joint return: "you" or "spouse" (UI stores it as owner, tests use who). null = not marked.
 function w2Who(w){ var x = w.who != null ? w.who : w.owner; return x === "spouse" ? "spouse" : (x === "you" ? "you" : null); }
 function isEarlyCode(code){
@@ -330,9 +352,13 @@ function compute(I, P){
   if (ctcBlockedByParentSSN) out.notes.push("Child tax credit requires a valid SSN for you (or at least one spouse if filing jointly) as well as the child (P.L. 119-21). Qualifying children were counted for the other-dependent credit instead.");
   var ctcRaw = nCTC * TY.ctc + nODC * TY.odc;
   var ctcAfter = phaseDown(ctcRaw, AGI, TY.ctcPhase[key], 50);
-  var L19 = L("19", "Child tax credit / credit for other dependents", Math.min(ctcAfter, L18), nCTC + " child(ren) × $" + TY.ctc.toLocaleString() + " + " + nODC + " other × $" + TY.odc.toLocaleString() + (ctcAfter < ctcRaw ? ", reduced for income" : "") + ", limited to tax");
+  // Form 8880 comes before the child tax credit limit (Schedule 3 credits reduce the tax CTC can use)
+  var sv = saverCredit(I, AGI, fs, TY, out), svUse = Math.min(sv, L18);
+  if (sv > svUse) out.notes.push("Part of your saver's credit ($" + r(sv - svUse) + ") is lost because your tax isn't big enough. It isn't refundable.");
+  var L19 = L("19", "Child tax credit / credit for other dependents", Math.min(ctcAfter, Math.max(0, L18 - svUse)), nCTC + " child(ren) × $" + TY.ctc.toLocaleString() + " + " + nODC + " other × $" + TY.odc.toLocaleString() + (ctcAfter < ctcRaw ? ", reduced for income" : "") + ", limited to tax");
   if (ctcRaw > 0) form("Schedule 8812", "Figures the child tax credit, credit for other dependents and the refundable ACTC.");
-  var L20 = L("20", "Schedule 3, line 8 (other credits)", 0, "Not computed here (see pending items)");
+  var L20 = L("20", "Schedule 3, line 8 (other credits)", svUse, svUse ? "Saver's credit $" + r(svUse) + " (Form 8880)" : "None computed here (see pending items)");
+  if (svUse) form("Schedule 3", "Carries your saver's credit (Form 8880) to line 20.");
   var L22 = L("22", "Tax after credits", Math.max(0, L18 - L19 - L20), "Line 18 − lines 19, 20");
   var addl10 = early > 0 && !I.earlyException ? half(early * .10) : 0;
   if (early > 0){ form("Form 5329", "Early retirement distribution (1099-R code 1): 10% additional tax unless an exception applies."); if (I.earlyException) out.pending.push("You said an early-distribution exception applies. Confirm it on Form 5329 Part I."); }
@@ -373,7 +399,7 @@ function compute(I, P){
   var L33 = L("33", "Total payments", L25 + L26 + L32, "Lines 25d + 26 + 32a");
   if (L33 >= L24){ L("34", "Overpaid (refund)", L33 - L24, "Line 33 − line 24a"); out.result = { refund: r(L33 - L24) }; }
   else { L("37", "Amount you owe", L24 - L33, "Line 24a − line 33"); out.result = { owe: r(L24 - L33) }; }
-  out.facts = { scNet: scNet, seTax: seTax, halfSE: halfSE, AGI: AGI, TI: TI, earned: earnedInc, nCTC: nCTC, nODC: nODC, nEIC: nEIC, invIncome: inv };
+  out.facts = { scNet: scNet, seTax: seTax, halfSE: halfSE, AGI: AGI, TI: TI, earned: earnedInc, nCTC: nCTC, nODC: nODC, nEIC: nEIC, invIncome: inv, saver: sv, saverUsed: svUse };
   return out;
 }
 if (typeof module !== "undefined") module.exports = { PACKS: PACKS, TY: TY, taxOn: taxOn, bracketTax: bracketTax, eicLookup: eicLookup, qdcgTax: qdcgTax, ssTaxable: ssTaxable, compute: compute, phaseDown: phaseDown, isEarlyCode: isEarlyCode, mfsFlags: mfsFlags };

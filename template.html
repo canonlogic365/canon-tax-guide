@@ -15,11 +15,12 @@
    PICTURE: the live 1040 column on the right, lines lighting up; the flow map at the end.
    COLOUR and TYPE: warm linen (#FAF7F2), forest emerald (#146C43), honey gold (#E8B54A), calm slate-blue (#1E4E79); system UI fonts.
    LAYOUT: step rail, one question card column, live form on the right; stacks on phones with a bottom result bar. */
-:root{color-scheme:light dark;--bg:light-dark(#FAF7F2,#121A17);--ink:light-dark(#1A2B24,#EEF5F1);--mut:light-dark(#52665E,#9BB0A7);
---plane:light-dark(#EFECE4,#21302A);--line:light-dark(#DDD7C9,#2D3F38);--card:light-dark(#FFFFFF,#192420);
---pri:light-dark(#146C43,#4CD08A);--priink:light-dark(#FFFFFF,#0C1914);--trust:light-dark(#1E4E79,#6EB2E8);
---hi:light-dark(#E8B54A,#F0B94D);--hiink:#1A2B24;--good-soft:light-dark(#E6F4EC,#193628);
---good:light-dark(#146C43,#4CD08A);--bad:light-dark(#B8432E,#F28B76);--warn:light-dark(#9A6300,#F6C85F)}
+:root{color-scheme:light dark;--bg:light-dark(#FBF8F1,#141B18);--ink:light-dark(#22302A,#EDF4F0);--mut:light-dark(#566A61,#9FB3AA);
+--plane:light-dark(#F1EDE3,#1F2B26);--line:light-dark(#E3DDCF,#2E3D37);--card:light-dark(#FFFFFF,#1A2420);
+--pri:light-dark(#2F7D5B,#6FCF9F);--priink:light-dark(#FFFFFF,#0E1A15);--trust:light-dark(#2C5F95,#8EC0EE);
+--hi:light-dark(#D5EEDF,#245A41);--hiink:light-dark(#1D3B2D,#EDF4F0);--good-soft:light-dark(#EAF5EE,#1A3127);
+--sky:light-dark(#E6F0FB,#1C2B3B);--skyink:light-dark(#2C5F95,#A9CDF2);
+--good:light-dark(#2F7D5B,#6FCF9F);--bad:light-dark(#B4533A,#F0A08A);--warn:light-dark(#8A5A00,#F2C46A)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
@@ -126,6 +127,28 @@ table{border-collapse:collapse;width:100%}th,td{padding:7px 8px;border-bottom:1p
 @media(max-width:720px){.map svg{display:none}.node em{display:block}.wrap{grid-template-columns:minmax(0,1fr)}.rail{border-right:0;border-bottom:1px solid var(--line);padding:8px 12px}.rail ol{display:flex;overflow-x:auto;gap:4px}.rail li button{width:auto;white-space:nowrap}.rail li button span{display:none}.rail li.on button span{display:inline}.rail .mode{display:none}.map{grid-template-columns:minmax(0,1fr)}.wf .r{grid-template-columns:110px minmax(0,1fr) 80px;font-size:14px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media print{.rail,.top,.mbar,.nav,.form1040{display:none}.wrap{display:block}}
+/* ---- warm face lift (Dec 2026): softer shapes, gentle motion ---- */
+.q,.doc,.dep,.res,.callout,.done-banner,.wf .bar{border-radius:16px}
+.q{border-color:var(--line);box-shadow:0 1px 2px rgba(34,48,42,.04),0 6px 18px -12px rgba(34,48,42,.18);transition:box-shadow .2s ease,transform .2s ease}
+.q:focus-within{box-shadow:0 0 0 3px var(--hi),0 8px 22px -12px rgba(34,48,42,.25)}
+.btn{border-radius:12px}.opt{border-radius:12px;transition:background .15s ease,border-color .15s ease,transform .12s ease}
+.btn:active:not(:disabled),.opt:active{transform:scale(.97)}
+.opt[aria-pressed=true]{border-color:var(--pri);background:var(--hi);color:var(--hiink)}
+select,input[type=text],input[type=number],textarea{border-radius:10px}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline-color:var(--pri)}
+.pill.warn{background:var(--sky);color:var(--skyink)}
+.callout{border-color:var(--line);background:var(--sky);color:var(--ink)}.callout b{color:var(--skyink)}
+.progwrap{height:10px;background:var(--plane)}.progbar{background:linear-gradient(90deg,var(--pri),#7FC8A0)}
+.proglbl{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin:-8px 0 16px}
+.wf .bar{border-radius:8px}.wf .bar i{border-radius:8px;background:var(--pri)}.wf .bar i.hl{background:var(--trust)}
+.enter{animation:slideIn .32s cubic-bezier(.22,1,.36,1)}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 14px;font-size:14px;color:var(--mut)}
+.sweep{border:1.5px dashed var(--pri);border-radius:16px;padding:14px 16px;margin:18px 0;background:var(--good-soft)}
+.sweep .it{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.sweep .it:first-of-type{border-top:0}.sweep .it p{margin:0;flex:1 1 280px;font-size:15px}.sweep .it small{display:block;color:var(--mut)}
+.sweep .ans{font-size:14px;color:var(--skyink);margin-top:4px}
+@media(prefers-reduced-motion:reduce){.enter{animation:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -142,6 +165,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:7px 8px;border-bottom:1p
 </header>
 <div class="wrap" id="wrap">
   <nav class="rail" aria-label="Steps"><ol id="steps"></ol>
+    <div class="mode"><label><input type="checkbox" id="focusMode"> One question at a time</label><br><small>Shows one card at a time. Turn off to see the whole step.</small></div>
     <div class="mode"><label><input type="checkbox" id="guided" checked> Explain everything</label><br><small>Turn off if you've done this before. Every question keeps its <b>?</b> button.</small></div>
   </nav>
   <main class="main" id="main"></main>
@@ -175,7 +199,7 @@ loadPacks();
 
 // ---------- state ----------
 const blank=()=>({year:'2026',accepted:false,step:0,ev:{},sc:{},fs:null,fsQ:{},you:{age:'',blind:false,claimable:false,validSSN:true},sp:{age:'',blind:false},digital:null,
-  deps:[],docs:{},w2:[],int:[],div:[],g:[],ssa:[],r:[],e98:[{b1:''}],ded:{educatorYou:'',educatorSpouse:'',hsa:'',tipOcc:null,carInt:'',carQual:null,charity:'',itemize:false,itemized:'',earlyExc:false},pay:{est:''},touched:{}});
+  deps:[],docs:{},w2:[],int:[],div:[],g:[],ssa:[],r:[],e98:[{b1:''}],ded:{educatorYou:'',educatorSpouse:'',hsa:'',tipOcc:null,carInt:'',carQual:null,charity:'',itemize:false,itemized:'',earlyExc:false},pay:{est:''},touched:{},saver:{},sw:{},focus:true,qi:0});
 let S=blank();
 try{ const raw=store&&store.getItem(KEY); if(raw) S=Object.assign(blank(),JSON.parse(raw)); }catch(e){}
 if(!PACKS[S.year]) S.year='2026';
@@ -199,8 +223,10 @@ const STEP_CHEER={
  5:'Deductions and credits lined up.',
  6:'Payments recorded. Ready for your full 1040 summary.'
 };
-let celebratedResult=false;
-function fireConfetti(){
+let celebratedAt=null;
+// Confetti only for real wins: a refund on the result page (once per amount), or a "yes" to a money-saving item in the sweep. Never when you owe.
+function celebrate(){ if(!R||R.result.refund==null||!(R.result.refund>0)) return; if(celebratedAt===R.result.refund) return; celebratedAt=R.result.refund; setTimeout(()=>fireConfetti(),180); }
+function fireConfetti(count){
  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
  const cv=document.createElement('canvas'); cv.className='confetti-cv'; cv.setAttribute('aria-hidden','true');
  document.body.appendChild(cv);
@@ -208,13 +234,13 @@ function fireConfetti(){
  const dpr=Math.min(window.devicePixelRatio||1,2);
  const W=window.innerWidth, H=window.innerHeight;
  cv.width=W*dpr; cv.height=H*dpr; ctx.scale(dpr,dpr);
- const cols=['#146C43','#4CD08A','#E8B54A','#1E4E79','#FAF7F2'];
+ const cols=['#2F7D5B','#7FC8A0','#D5EEDF','#8EC0EE','#F3D98B'];
  const parts=[];
- for(let i=0;i<68;i++){
+ const cols2=cols; for(let i=0;i<(count||68);i++){
   const bill=i%7===0;
   parts.push({x:W*(0.15+Math.random()*0.7),y:-12-Math.random()*H*0.25,vx:(Math.random()-0.5)*4.2,vy:2.4+Math.random()*3.8,
    w:bill?16:7+Math.random()*6,h:bill?9:5+Math.random()*5,rot:Math.random()*6.28,vr:(Math.random()-0.5)*0.18,
-   c:bill?'#146C43':cols[i%cols.length],bill:bill});
+   c:bill?'#2F7D5B':cols2[i%cols2.length],bill:bill});
  }
  const t0=performance.now(), dur=2600;
  function frame(now){
@@ -234,6 +260,49 @@ function fireConfetti(){
  requestAnimationFrame(frame);
 }
 
+// ---------- face lift helpers ----------
+function countUp(){ const el=document.querySelector('.countup'); if(!el) return; const to=+el.dataset.to||0;
+ if(!to||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+ const t0=performance.now(), dur=700; const step=now=>{ const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,3); el.textContent=money(Math.round(to*e)); if(k<1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+// One question at a time: hide every question card but the current one, keep the step buttons for the last card
+function applyFocus(){ const fm=$('#focusMode'); if(fm) fm.checked=!!S.focus; const main=$('#main'); const old=main.querySelector('.fnav'); if(old) old.remove();
+ const qs=[...main.querySelectorAll('.q')], nv=main.querySelector('.nav');
+ if(!S.focus||VIEW!=='steps'||qs.length<2){ qs.forEach(x=>x.style.display=''); if(nv) nv.style.display=''; return; }
+ if(S.qi>=qs.length) S.qi=qs.length-1; if(S.qi<0) S.qi=0;
+ qs.forEach((x,i)=>x.style.display=i===S.qi?'':'none');
+ const bar=document.createElement('div'); bar.className='fnav';
+ bar.innerHTML=`<button class="btn sm" data-qmove="-1" ${S.qi===0?'disabled':''}>Previous question</button><span>Question ${S.qi+1} of ${qs.length}</span><button class="btn sm pri" data-qmove="1" ${S.qi===qs.length-1?'style="visibility:hidden"':''}>Next question</button>`;
+ qs[S.qi].after(bar); if(nv) nv.style.display=S.qi===qs.length-1?'':'none'; }
+function moveQ(dir){ S.qi=(S.qi||0)+dir; applyFocus(); const c=[...$('#main').querySelectorAll('.q')][S.qi]; if(c){ c.classList.remove('enter'); void c.offsetWidth; c.classList.add('enter'); c.scrollIntoView({block:'nearest',behavior:'smooth'}); } save(); }
+// After a Yes/No tap in focus mode, move on to the next card when the card has nothing else to fill in
+function autoNext(cardId){ if(!S.focus||!cardId) return; const qs=[...$('#main').querySelectorAll('.q')]; const i=qs.findIndex(x=>x.id===cardId); if(i<0||i!==S.qi) return; const c=qs[i];
+ if(c.querySelector('input[type=text],select,textarea')) return; if(/^q-(blind|acc|age|spage)/.test(cardId)) return;
+ const still=c.querySelectorAll('.opts').length>1&&[...c.querySelectorAll('.opts')].some(o=>!o.querySelector('[aria-pressed=true]')); if(still) return;
+ if(i<qs.length-1) setTimeout(()=>moveQ(1),320); }
+// Saver's credit questions (Form 8880), shown on the Tax breaks step
+function saverBlock(){ const v=S.saver||{}, mfj=S.fs==='MFJ', ret=S.w2.reduce((a,w)=>a+(+w.ret||0),0);
+ let body=`<div class="row" style="flex-wrap:wrap;gap:10px"><label>IRA you put in for ${Y()} (traditional or Roth) ${inp('saver.iraYou',v.iraYou,'your IRA')}</label>${mfj?`<label>Spouse's IRA ${inp('saver.iraSp',v.iraSp,'spouse IRA')}</label>`:''}</div>`;
+ if(ret) body+=`<p style="margin:8px 0 0;font-size:15px">Your W-2s already show ${money(ret)} of retirement plan savings (box 12). That counts too.</p>`;
+ body+=`<div style="margin-top:10px">Were you a full-time student for part of 5 months in ${Y()}? ${yn('saver.studentYou',v.studentYou)}</div>`;
+ if(mfj) body+=`<div style="margin-top:10px">Was your spouse? ${yn('saver.studentSp',v.studentSp)}</div>`;
+ body+=`<div class="row" style="flex-wrap:wrap;gap:10px;margin-top:10px"><label>Money you took out of retirement accounts (2024 through April ${+Y()+1}) ${inp('saver.distYou',v.distYou,'0 if none')}</label>${mfj?`<label>Spouse ${inp('saver.distSp',v.distSp,'0 if none')}</label>`:''}</div>`;
+ const k=R&&R.facts?R.facts.saver:0; if(k) body+=`<p style="margin:10px 0 0"><b>Saver's credit so far: ${money(R.facts.saverUsed)}</b>${R.facts.saverUsed<k?' (part is lost because your tax is too small)':''}</p>`;
+ return q('saver',"Did you save for retirement in "+Y()+"? (saver's credit)",body,"The saver's credit (Form 8880) pays back 10%, 20% or 50% of up to $2,000 you save for retirement ($4,000 joint), if your income is under the limit. It can't be used if someone can claim you as a dependent, if you're a full-time student, or if you're under 18. It isn't refundable: it can only lower your tax."); }
+// "Did we miss anything?" sweep: quick checks for breaks this guide doesn't figure, so nothing slips by
+const SWEEP=[
+ ['est',"Did you pay estimated tax or apply last year's refund to this year?",'Enter it on the Payments step. It counts as tax already paid.',1],
+ ['ira','Did you put money in a traditional IRA (not through work)?',"You may be able to deduct it on Schedule 1. The saver's credit on the Tax breaks step can also count it.",1],
+ ['hsa','Did you put money in an HSA yourself (not through payroll)?','That may be deductible. Check "HSA" on the Your year step and use Form 8889.',1],
+ ['teach','Are you a K-12 teacher or aide who bought classroom supplies?','Those supplies are deductible up to a limit (the Tax breaks step shows your year\'s limit).',1],
+ ['adopt','Did you adopt a child or pay adoption costs?','The adoption credit (Form 8839) may apply. This guide doesn\'t figure it, so check that form.',1],
+ ['elder','Are you (or your spouse) 65 or older, or retired on permanent disability, with low income?','The credit for the elderly or disabled (Schedule R) may apply. This guide doesn\'t figure it.',1],
+ ['energy','Did you add solar panels, a heat pump, insulation or new windows to your home?','For 2025 returns, home energy credits (Form 5695) may apply. They ended for work finished after 2025, so they don\'t help a 2026 return.',1],
+ ['gamble','Did you have gambling winnings (W-2G)?','Those are taxable income. This guide doesn\'t take W-2G yet, so add it on Schedule 1.',0],
+ ['mil','Did you move for the military, or serve in a combat zone?','Moving costs (Form 3903) and combat pay rules may help you. Check the IRS Armed Forces guide.',1]];
+function sweepHTML(){ const a=S.sw||{}; const left=SWEEP.filter(x=>!a[x[0]]).length;
+ return `<div class="sweep"><h2 style="margin:0 0 4px">Did we miss anything?</h2><p style="margin:0 0 8px;font-size:15px;color:var(--mut)">Quick checks for breaks that are easy to miss. ${left?left+' left to check.':'All checked. Nice work.'}</p>`+
+ SWEEP.map(x=>`<div class="it"><p>${esc(x[1])}${a[x[0]]==='yes'?`<span class="ans">${esc(x[2])}</span>`:''}</p><div class="opts"><button class="opt" data-sw="${x[0]}" data-v="yes" aria-pressed="${a[x[0]]==='yes'}">Yes</button><button class="opt" data-sw="${x[0]}" data-v="no" aria-pressed="${a[x[0]]==='no'}">No</button></div></div>`).join('')+'</div>'; }
+
 // ---------- glossary ----------
 const GLO={AGI:'Adjusted gross income: all your taxable income minus a few special "adjustments" like student loan interest. Many limits are based on it.',
  'standard deduction':'A flat amount the IRS lets you subtract from income without receipts. Most people use it instead of itemizing.',
@@ -247,6 +316,7 @@ const DOCS={
  w2:{name:'W-2',what:'From a job (wages)',fields:[
    {k:'b1',box:'1',l:'Wages, tips, other compensation',to:'Line 1a'},{k:'b2',box:'2',l:'Federal income tax withheld',to:'Line 25a'},{k:'b3',box:'3',l:'Social security wages',to:'Schedule SE (only if you have a side business)'},{k:'b7',box:'7',l:'Social security tips',to:'Schedule SE (only if you have a side business)'},
    {k:'tt',box:'12 code TT',l:'Qualified overtime (if shown)',to:'Schedule 1-A',y:2026},{k:'tp',box:'12 code TP',l:'Cash tips (if shown)',to:'Schedule 1-A',y:2026},
+   {k:'ret',box:'12 codes D, E, G, AA, BB',l:'Your retirement plan savings (401(k), 403(b), 457, Roth), added up',to:'Form 8880 (saver\'s credit)'},
    {k:'ot25',box:'Pay stubs',l:'Overtime premium paid (the "half" in time-and-a-half)',to:'Schedule 1-A',y:-2025},{k:'tips25',box:'7 / records',l:'Tips you received',to:'Schedule 1-A',y:-2025}],
    help:'Your employer mails or posts this by early February. Box 1 is usually lower than your total pay because things like 401(k) contributions come out first. That is normal.'},
  int:{name:'1099-INT',what:'Bank or savings interest',fields:[{k:'b1',box:'1',l:'Interest income',to:'Line 2b'},{k:'b3',box:'3',l:'U.S. savings bond / Treasury interest',to:'Line 2b'},{k:'b8',box:'8',l:'Tax-exempt interest',to:'Line 2a'},{k:'b4',box:'4',l:'Federal income tax withheld',to:'Line 25b'}],help:'Banks send this if they paid you $10 or more of interest. Small amounts with no form still count; add them in box 1.'},
@@ -276,7 +346,7 @@ function input(){
     sli:S.docs.e98?S.e98[0].b1:0,sc:S.docs.sc?S.sc:null,educatorYou:S.ded.educatorYou,educatorSpouse:S.ded.educatorSpouse,hsaDeduction:S.docs.hsa?S.ded.hsa:0,
     tipOccupation:S.ded.tipOcc===true,carInt:S.ded.carInt,carQualifies:S.ded.carQual===true,charity:S.ded.charity,wantItemize:S.ded.itemize,itemized:S.ded.itemized,
     earlyException:S.ded.earlyExc,estPaid:S.pay.est,deps:S.deps.map(d=>({age:+d.age,months:+d.months,ssn:d.ssn!==false,student:d.student,disabled:d.disabled,supportsSelf:d.selfSupport,relative:d.kind==='rel'&&d.support,bornThisYear:d.newborn,born2026:d.newborn})),
-    mfsEICok:S.fsQ.apart===true||S.fsQ.apartAllYear===true,mfsApartAllYear:S.fsQ.apartAllYear===true,mfsApart:S.fsQ.apartAllYear===true};
+    mfsEICok:S.fsQ.apart===true||S.fsQ.apartAllYear===true,mfsApartAllYear:S.fsQ.apartAllYear===true,mfsApart:S.fsQ.apartAllYear===true,saver:S.saver||{}};
   if(Y()<2026){ let ot=0,tp=0; I.w2.forEach(w=>{ot+=+w.ot25||0;tp+=+w.tips25||0}); I.otOther=ot; I.tipsOther=tp; }
   return I;
 }
@@ -462,6 +532,7 @@ V.breaks=()=>{ const y=Y(), Pk=P(), mfj=S.fs==='MFJ';
  if(S.docs.hsa) h+=q('hsa','HSA deduction from Form 8889, line 13',inp('ded.hsa',S.ded.hsa),'Fill out Form 8889 first (free on IRS.gov). Don\'t include money your employer put in through payroll; that\'s already left out of your W-2 box 1.');
  if(S.r.some(r=>isEarlyCode(r.code))) h+=q('early','Does an exception to the 10% early-withdrawal tax apply (disability, certain medical bills, first home from an IRA, etc.)?',yn('ded.earlyExc',S.ded.earlyExc),'Without an exception, money taken out before 59½ gets an extra 10% tax on Form 5329.');
  h+=q('item','Do you want to itemize instead (mortgage interest, big medical bills, state and local taxes)?',yn('ded.itemize',S.ded.itemize)+(S.ded.itemize?`<div style="margin-top:10px">Your Schedule A total (line 17): ${inp('ded.itemized',S.ded.itemized)}</div>`:''),`Only worth it if your itemized total beats your standard deduction (${money(R?R.lines['12e']&&!S.ded.itemize?R.lines['12e'].v:Pk.std[S.fs||'S']:Pk.std[S.fs||'S'])}). This guide doesn't build Schedule A, but it will compare the two and use the bigger one.`);
+ h+=saverBlock();
  return h+nav();
 };
 V.pay=()=>{ const wh=R?R.lines['25d'].v:0;
@@ -481,7 +552,7 @@ function f1040(){ if(!R) return '';
 
 V.result=()=>{ const L=R.lines, v=id=>L[id]?L[id].v:0;
  const out=R.result.refund!=null;
- let h=`<div class="done-banner"><div class="row" style="gap:12px">${out?SVG.refund:SVG.owe}<div><h2>Walkthrough complete!</h2><p>You mapped your Form 1040 step by step, and not a single number left your device.</p></div></div><button class="btn sm hi" id="replayConfetti" type="button">Replay confetti</button></div><h1>${out?'You should get back about '+money(R.result.refund):'You will owe about '+money(R.result.owe)}</h1><p class="lead">For ${Y()}, filing as ${FSN[S.fs]||'(choose a filing status)'}. Here's how the IRS gets there, then the map of where every number came from.</p>`;
+ let h=`<div class="done-banner"><div class="row" style="gap:12px">${out?SVG.refund:SVG.owe}<div><h2>${out&&R.result.refund>0?'Walkthrough complete!':'Walkthrough complete'}</h2><p>You mapped your Form 1040 step by step, and not a single number left your device.${out?'':' Owing isn\'t a failure: it means less was withheld than your tax. The "Did we miss anything?" list below may help.'}</p></div></div>${out&&R.result.refund>0?'<button class="btn sm hi" id="replayConfetti" type="button">Replay confetti</button>':''}</div><h1>${out?'You should get back about <span class="countup" data-to="'+R.result.refund+'">'+money(R.result.refund)+'</span>':'You will owe about '+money(R.result.owe)}</h1><p class="lead">For ${Y()}, filing as ${FSN[S.fs]||'(choose a filing status)'}. Here's how the IRS gets there, then the map of where every number came from.</p>`;
  if(!S.fs) h+=`<div class="callout">Finish the filing status questions on the "You" step. Until then the guide assumes Single.</div>`;
  const holds=R.pending.concat(Object.keys(STOPDOCS).filter(k=>S.docs[k]).map(k=>STOPDOCS[k].name+': needs '+STOPDOCS[k].need));
  if(holds.length) h+=`<div class="callout"><b>Not finished yet (${holds.length})</b><ul style="margin:6px 0 0 18px;padding:0">${holds.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>These are held, not counted as zero. Your real result may change.</div>`;
@@ -489,13 +560,14 @@ V.result=()=>{ const L=R.lines, v=id=>L[id]?L[id].v:0;
  const wf=[[`Total income`,v('9'),0,v('9')],[`− Adjustments`,v('10'),v('11a'),v('9'),1],['= '+g('AGI'),v('11a'),0,v('11a')],['− Deductions',v('14'),v('15'),v('11a'),1],['= '+g('taxable income','Taxable income'),v('15'),0,v('15')],['Tax on that',v('16'),0,v('16')],['− Credits',v('16')+v('17')-v('22'),v('22'),v('18'),1],['+ Other taxes',v('23'),v('22'),v('24a')],['= Total tax',v('24a'),0,v('24a')],['Paid + '+g('refundable','refundable credits'),v('33'),0,v('33'),0,1]];
  h+=`<h2>How the math works</h2><div class="wf">${wf.map(r=>`<div class="r"><span>${r[0]}</span><div class="bar"><i class="${r[4]?'minus':''} ${r[5]?'hl':''}" style="left:${r[4]?w(r[2]):'0%'};width:${r[4]?w(r[3]-r[2]):w(r[1])}"></i></div><span class="v">${money(r[1])}</span></div>`).join('')}</div>`;
  h+=`<p style="font-size:15px;color:var(--mut)">Total tax ${money(v('24a'))} vs. paid ${money(v('33'))}: ${out?'you paid more, so the difference comes back to you.':'you paid less, so you owe the difference by the April deadline.'}</p>`;
+ h+=sweepHTML();
  h+=`<h2 style="margin-top:26px">What plugs into what</h2><p class="lead">Hover or tap any box to light up its path. Left to right: your documents, the worksheets and schedules they pass through, the 1040 line they land on, and your result.</p><div class="map" id="map"></div>`;
  h+=`<h2 style="margin-top:26px">Forms to fill out <button class="btn sm" id="libBtn2" style="vertical-align:middle">See every form</button></h2><table class="stack"><thead><tr><th>Form</th><th>Why you need it</th></tr></thead><tbody><tr><td><b>Form 1040</b></td><td>Your main return. Copy the line amounts below onto it.</td></tr>${Object.keys(R.forms).map(f=>`<tr><td><b>${esc(f)}</b></td><td>${esc(R.forms[f])}</td></tr>`).join('')}</tbody></table>`;
  if(R.notes.length) h+=`<h3 style="margin-top:20px">Heads-up</h3><ul>${R.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
  h+=`<h2 style="margin-top:26px">Every line, with where it came from</h2><div class="scroll"><table class="stack"><thead><tr><th>Line</th><th>What it is</th><th>Amount</th><th>Came from</th></tr></thead><tbody>${ORDER.filter(id=>L[id]&&L[id].no!==null&&(L[id].v||['9','11a','15','24a','33'].includes(id))).map(id=>`<tr><td>${esc(L[id].no)}</td><td>${esc(L[id].label)}</td><td class="num">${money(L[id].v)}</td><td>${esc(L[id].src)}</td></tr>`).join('')}</tbody></table></div>`;
  h+=`<h2 style="margin-top:26px">What to do next</h2><ol><li>Get the official ${Y()} Form 1040 and the schedules listed above at <a href="https://www.irs.gov/forms-instructions" target="_blank" rel="noopener">IRS.gov/forms-instructions</a>.</li><li>Copy each line amount, then check every line against the IRS instructions. Fix anything in the "Not finished yet" box first.</li><li>File for free: if you qualify, use <a href="https://www.irs.gov/filing/irs-free-file-do-your-taxes-for-free" target="_blank" rel="noopener">IRS Free File</a>, or type your numbers into Free File Fillable Forms, or mail the paper forms.</li><li>Keep your forms and this summary for at least 3 years.</li></ol>
  <div class="row" style="margin-top:14px"><button class="btn" id="copySum">Copy summary</button><button class="btn" data-go="0">Start over or change answers</button></div>
- <div class="callout note" style="margin-top:18px">Educational estimate only, not tax advice. Numbers from ${esc(P().source)}. The guide covers W-2 wages, interest, dividends, unemployment, Social Security, pensions and IRAs, common deductions, child and earned income credits. It covers simple Schedule C side businesses. It does not cover investment sales, rentals, Marketplace insurance, education or child care credits, AMT, or state taxes.</div>`;
+ <div class="callout note" style="margin-top:18px">Educational estimate only, not tax advice. Numbers from ${esc(P().source)}. The guide covers W-2 wages, interest, dividends, unemployment, Social Security, pensions and IRAs, common deductions, child and earned income credits. It covers simple Schedule C side businesses. It also figures the saver's credit (Form 8880). It does not cover investment sales, rentals, Marketplace insurance, education or child care credits, AMT, or state taxes.</div>`;
  return h; };
 
 // ---------- flow map ----------
@@ -552,7 +624,11 @@ function render(focus){
  const main=$('#main'); main.className='main '+($('#guided').checked?'guided':'');
  const pct=Math.round((S.step/(STEPS.length-1))*100);
  const prog=`<div class="progwrap" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Walkthrough progress"><div class="progbar" style="width:${pct}%"></div></div>`;
- main.innerHTML=VIEW==='lib'?V.lib():prog+V[STEPS[S.step][1]]();
+ const lbl=`<div class="proglbl"><span>Step ${S.step+1} of ${STEPS.length}: ${STEPS[S.step][0]}</span><span>${pct}% done</span></div>`;
+ const stepChanged=render.last!==VIEW+S.step; render.last=VIEW+S.step;
+ main.innerHTML=VIEW==='lib'?V.lib():prog+lbl+`<div class="${stepChanged?'enter':''}">`+V[STEPS[S.step][1]]()+'</div>';
+ if(stepChanged) S.qi=0;
+ applyFocus(); if(S.step===7&&stepChanged) countUp();
  $('#f1040').innerHTML=f1040();
  $('#mbar').innerHTML=R.result.refund!=null?`<span>Refund so far <b>${money(R.result.refund)}</b></span><button class="btn sm" data-open1040>See my 1040</button>`:`<span>You owe so far <b>${money(R.result.owe)}</b></span><button class="btn sm" data-open1040>See my 1040</button>`;
  if(S.step===7){ drawMap(); ro.observe($('#map')); }
@@ -576,8 +652,10 @@ document.addEventListener('click',ev=>{ const t=ev.target.closest('button,[data-
  if(d.accept!=null){ acceptFound(+d.accept); return; }
  if(d.reject!=null){ FOUND.splice(+d.reject,1); $('#found').innerHTML=foundHTML(); return; }
  if(t.id==='replayConfetti'){ fireConfetti(); return; }
- if(d.go!=null){ VIEW='steps'; const s=+d.go; if(s<0||s>7) return; if(s>0&&!S.accepted) return; const prev=S.step; S.step=s; render(); window.scrollTo(0,0); if(s>prev&&STEP_CHEER[prev]) toastHTML(SVG.coinMini+STEP_CHEER[prev]); if(s===7&&!celebratedResult){ celebratedResult=true; setTimeout(fireConfetti,180); } return; }
- if(d.set){ let v=d.v; v=v==='true'?true:v==='false'?false:v; setPath(d.set,v); if(d.set==='fsQ.married'){ S.fsQ={married:v}; } if(d.set==='fsQ.widowed'){ delete S.fsQ.qsskid; delete S.fsQ.hoh; } render(); return; }
+ if(d.qmove){ moveQ(+d.qmove); return; }
+ if(d.sw){ const was=S.sw[d.sw]; S.sw[d.sw]=d.v; render(); if(d.v==='yes'&&was!=='yes'&&SWEEP.find(x=>x[0]===d.sw&&x[3])) fireConfetti(40); return; }
+ if(d.go!=null){ VIEW='steps'; const s=+d.go; if(s<0||s>7) return; if(s>0&&!S.accepted) return; const prev=S.step; S.step=s; render(); window.scrollTo(0,0); if(s>prev&&STEP_CHEER[prev]) toastHTML(SVG.coinMini+STEP_CHEER[prev]); if(s===7) celebrate(); return; }
+ if(d.set){ let v=d.v; v=v==='true'?true:v==='false'?false:v; const card=t.closest('.q'); setPath(d.set,v); if(d.set==='fsQ.married'){ S.fsQ={married:v}; } if(d.set==='fsQ.widowed'){ delete S.fsQ.qsskid; delete S.fsQ.hoh; } render(); if(card) autoNext(card.id); return; }
  if(d.ev){ const v=d.v==='true'; S.ev[d.ev]=v; S.docs[d.ev]=v; render(); const el=document.getElementById('q-ev-'+d.ev); if(el){ const nx=el.nextElementSibling; if(nx&&v===false&&nx.id&&nx.id.startsWith('q-ev')) nx.scrollIntoView({block:'center',behavior:'smooth'}); } return; }
  if(d.tog){ setPath(d.tog,!getPath(d.tog)); render(); return; }
  if(d.add){ if(d.add==='deps') S.deps.push({name:'',kind:'child',age:'',months:'12',ssn:true}); else S[d.add].push({}); render(); return; }
@@ -609,6 +687,7 @@ document.addEventListener('input',ev=>{ const t=ev.target;
 });
 document.addEventListener('change',ev=>{ if(ev.target.id==='year'){ S.year=ev.target.value; prevLines={}; render(); }
  if(ev.target.id==='guided') render();
+ if(ev.target.id==='focusMode'){ S.focus=ev.target.checked; S.qi=0; render(); }
  if(ev.target.id==='docFile'){ readFiles([...ev.target.files]); ev.target.value=''; }
  if(ev.target.id==='packFile'){ const f=ev.target.files[0]; if(f) f.text().then(t=>$('#packIn').value=t); } });
 document.addEventListener('mouseover',ev=>{ const n=ev.target.closest('[data-node]'); if(n) lightMap(n.dataset.node); else if(ev.target.closest('#map')==null) lightMap(null); });
